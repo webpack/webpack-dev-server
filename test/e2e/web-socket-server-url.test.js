@@ -7,6 +7,7 @@ import Server from "../../lib/Server.js";
 import config from "../fixtures/client-config/webpack.config.js";
 import runBrowser from "../helpers/run-browser.js";
 import sessionSubscribe from "../helpers/session-subscribe.js";
+import waitFor from "../helpers/wait-for.js";
 import portsMap from "../ports-map.js";
 
 const [port1, port2] = portsMap["web-socket-server-url"];
@@ -2186,10 +2187,14 @@ describe("web socket server URL", () => {
       try {
         const pageErrors = [];
         const consoleMessages = [];
+        const reconnecting = "[webpack-dev-server] Trying to reconnect...";
 
         page
           .on("console", (message) => {
-            consoleMessages.push(message);
+            // Up to the first reconnect, which a later attempt would repeat.
+            if (!consoleMessages.includes(reconnecting)) {
+              consoleMessages.push(message.text());
+            }
           })
           .on("pageerror", (error) => {
             pageErrors.push(error);
@@ -2199,7 +2204,11 @@ describe("web socket server URL", () => {
           waitUntil: "networkidle0",
         });
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        // The unknown host fails to resolve on its own time, which can be after
+        // the page is idle.
+        await waitFor(() => consoleMessages.includes(reconnecting));
+
+        t.assert.snapshot(consoleMessages);
         t.assert.snapshot(
           pageErrors.map((pageError) =>
             pageError.message.split("\n")[0].replace("SyntaxError: ", ""),
