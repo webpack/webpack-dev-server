@@ -6,6 +6,7 @@ import Server from "../../lib/Server.js";
 import WebsocketServer from "../fixtures/custom-server/CustomWebSocketServer.js";
 import defaultConfig from "../fixtures/provide-plugin-default/webpack.config.js";
 import wsConfig from "../fixtures/provide-plugin-ws-config/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser from "../helpers/run-browser.js";
 import portsMap from "../ports-map.js";
 
@@ -39,7 +40,7 @@ describe("server and client transport", () => {
       );
 
       expect(isCorrectTransport).toBe(true);
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
     } finally {
       await browser.close();
       await server.stop();
@@ -74,7 +75,7 @@ describe("server and client transport", () => {
       );
 
       expect(isCorrectTransport).toBe(true);
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
     } finally {
       await browser.close();
       await server.stop();
@@ -111,7 +112,7 @@ describe("server and client transport", () => {
       );
 
       expect(isCorrectTransport).toBe(true);
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
     } finally {
       await browser.close();
       await server.stop();
@@ -149,7 +150,7 @@ describe("server and client transport", () => {
       );
 
       expect(isCorrectTransport).toBe(true);
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
     } finally {
       await browser.close();
       await server.stop();
@@ -189,7 +190,7 @@ describe("server and client transport", () => {
       );
 
       expect(isCorrectTransport).toBe(true);
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
     } finally {
       await browser.close();
       await server.stop();
@@ -230,7 +231,7 @@ describe("server and client transport", () => {
       );
 
       expect(isCorrectTransport).toBe(true);
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
     } finally {
       await browser.close();
       await server.stop();
@@ -273,7 +274,7 @@ describe("server and client transport", () => {
       );
 
       expect(isCorrectTransport).toBe(true);
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
     } finally {
       await browser.close();
       await server.stop();
@@ -331,7 +332,7 @@ describe("server and client transport", () => {
       );
 
       expect(isCorrectTransport).toBe(true);
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
     } finally {
       await browser.close();
       await server.stop();
@@ -369,7 +370,7 @@ describe("server and client transport", () => {
       );
 
       expect(isCorrectTransport).toBe(true);
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
     } finally {
       await browser.close();
       await server.stop();

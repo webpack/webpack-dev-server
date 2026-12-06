@@ -7,6 +7,7 @@ import simpleConfig from "../fixtures/module-federation-config/webpack.config.js
 import multiConfig from "../fixtures/module-federation-config/webpack.multi.config.js";
 import objectEntryConfig from "../fixtures/module-federation-config/webpack.object-entry.config.js";
 import pluginConfig from "../fixtures/module-federation-config/webpack.plugin.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser from "../helpers/run-browser.js";
 import portsMap from "../ports-map.js";
 
@@ -63,7 +64,7 @@ describe("Module federation", () => {
 
       expect(exports.default).toBe("entry2");
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -119,7 +120,7 @@ describe("Module federation", () => {
 
       expect(exports.default).toBe("entry2");
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -149,7 +150,7 @@ describe("Module federation", () => {
 
       expect(exports.default).toBe("entry1");
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -205,7 +206,7 @@ describe("Module federation", () => {
 
       expect(exports.default).toBe("entry2");
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -282,7 +283,7 @@ describe("Module federation", () => {
         /webpack-dev-middleware\/client\/index\.js/,
       );
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -306,7 +307,7 @@ describe("Module federation", () => {
         /webpack-dev-middleware\/client\/index\.js/,
       );
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });

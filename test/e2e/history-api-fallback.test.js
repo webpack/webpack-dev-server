@@ -8,6 +8,7 @@ import Server from "../../lib/Server.js";
 import config2 from "../fixtures/historyapifallback-2-config/webpack.config.js";
 import config3 from "../fixtures/historyapifallback-3-config/webpack.config.js";
 import config from "../fixtures/historyapifallback-config/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser from "../helpers/run-browser.js";
 import portsMap from "../ports-map.js";
 
@@ -66,7 +67,7 @@ describe("historyApiFallback option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -125,7 +126,7 @@ describe("historyApiFallback option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -188,7 +189,7 @@ describe("historyApiFallback option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -215,7 +216,7 @@ describe("historyApiFallback option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -275,7 +276,7 @@ describe("historyApiFallback option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -347,7 +348,7 @@ describe("historyApiFallback option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -371,7 +372,7 @@ describe("historyApiFallback option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -395,7 +396,7 @@ describe("historyApiFallback option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -467,7 +468,7 @@ describe("historyApiFallback option", () => {
         "/bar.html",
       );
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -539,7 +540,7 @@ describe("historyApiFallback option", () => {
         "/bar.html",
       );
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -600,7 +601,7 @@ describe("historyApiFallback option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });

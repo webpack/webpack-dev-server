@@ -4,6 +4,7 @@ import { expect } from "expect";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import config from "../fixtures/client-config/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser from "../helpers/run-browser.js";
 import sessionSubscribe from "../helpers/session-subscribe.js";
 import portsMap from "../ports-map.js";
@@ -81,7 +82,7 @@ describe("client option", () => {
 
       t.assert.snapshot(webSocketRequests.map((request) => request.url));
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -161,7 +162,7 @@ describe("client option", () => {
 
       t.assert.snapshot(webSocketRequests.map((request) => request.url));
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -233,7 +234,7 @@ describe("client option", () => {
 
       expect(await response.text()).not.toMatch(/client\/index\.js/);
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });

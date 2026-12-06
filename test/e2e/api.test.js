@@ -6,6 +6,7 @@ import { fn, spyOn } from "jest-mock";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import config from "../fixtures/client-config/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser, { runPage } from "../helpers/run-browser.js";
 import sessionSubscribe from "../helpers/session-subscribe.js";
 import portsMap from "../ports-map.js";
@@ -68,7 +69,7 @@ describe("API", () => {
 
       t.assert.snapshot(response.status());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -122,7 +123,7 @@ describe("API", () => {
           waitUntil: "networkidle0",
         });
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       } finally {
         await browser.close();
@@ -158,7 +159,7 @@ describe("API", () => {
           waitUntil: "networkidle0",
         });
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       } finally {
         await browser.close();
@@ -264,7 +265,7 @@ describe("API", () => {
           waitUntil: "networkidle0",
         });
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       } finally {
         await browser.close();
@@ -382,7 +383,7 @@ describe("API", () => {
       expect(callback).toHaveBeenCalledTimes(1);
       t.assert.snapshot(response.status());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
       t.assert.snapshot(pageErrors);
     });
 
@@ -398,7 +399,7 @@ describe("API", () => {
       expect(callback).toHaveBeenCalledTimes(1);
       t.assert.snapshot(response.status());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -513,7 +514,7 @@ describe("API", () => {
 
           t.assert.snapshot(response.status());
 
-          t.assert.snapshot(consoleMessages.map((message) => message.text()));
+          t.assert.snapshot(await consoleTexts(consoleMessages));
 
           t.assert.snapshot(pageErrors);
         } catch (error) {
@@ -587,7 +588,7 @@ describe("API", () => {
 
           t.assert.snapshot(response.status());
 
-          t.assert.snapshot(consoleMessages.map((message) => message.text()));
+          t.assert.snapshot(await consoleTexts(consoleMessages));
 
           t.assert.snapshot(pageErrors);
         } catch (error) {
@@ -661,7 +662,7 @@ describe("API", () => {
 
           t.assert.snapshot(response.status());
 
-          t.assert.snapshot(consoleMessages.map((message) => message.text()));
+          t.assert.snapshot(await consoleTexts(consoleMessages));
 
           t.assert.snapshot(pageErrors);
         } catch (error) {
@@ -736,7 +737,7 @@ describe("API", () => {
 
           t.assert.snapshot(response.status());
 
-          t.assert.snapshot(consoleMessages.map((message) => message.text()));
+          t.assert.snapshot(await consoleTexts(consoleMessages));
 
           t.assert.snapshot(pageErrors);
         } catch (error) {
@@ -813,7 +814,7 @@ describe("API", () => {
 
           t.assert.snapshot(response.status());
 
-          t.assert.snapshot(consoleMessages.map((message) => message.text()));
+          t.assert.snapshot(await consoleTexts(consoleMessages));
 
           t.assert.snapshot(pageErrors);
         } catch (error) {

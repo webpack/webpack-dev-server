@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import config from "../fixtures/simple-config/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser from "../helpers/run-browser.js";
 import portsMap from "../ports-map.js";
 
@@ -127,7 +128,7 @@ describe("client.reconnect option", () => {
         );
       });
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -187,7 +188,7 @@ describe("client.reconnect option", () => {
         );
       });
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
