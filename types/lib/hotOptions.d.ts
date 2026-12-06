@@ -1,5 +1,4 @@
-/** @typedef {import("./Server.js").ClientConfiguration} ClientConfiguration */
-/** @typedef {import("./Server.js").WebSocketServerConfiguration} WebSocketServerConfiguration */
+/** @import { ClientConfiguration, WebSocketServerConfiguration, ClientConnection } from "./Server.js" */
 /** @typedef {NonNullable<WebSocketServerConfiguration["options"]>} WebSocketServerOptions */
 /**
  * @typedef {object} ClientPathInput
@@ -103,9 +102,6 @@ export default function hotOptions({
  * @returns {EXPECTED_ANY} the transport the middleware asked for
  */
 export function bridge(instance: EXPECTED_ANY): EXPECTED_ANY;
-export type ClientConfiguration = import("./Server.js").ClientConfiguration;
-export type WebSocketServerConfiguration =
-  import("./Server.js").WebSocketServerConfiguration;
 export type WebSocketServerOptions = NonNullable<
   WebSocketServerConfiguration["options"]
 >;
@@ -153,5 +149,6 @@ export type HotOptionsInput = {
    */
   clientTransport?: string | undefined;
 };
-export type ClientConnection = import("./Server.js").ClientConnection;
 export type EXPECTED_ANY = any;
+import type { ClientConfiguration } from "./Server.js";
+import type { WebSocketServerConfiguration } from "./Server.js";

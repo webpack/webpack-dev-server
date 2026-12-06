@@ -10,7 +10,7 @@ const port = portsMap["cli-bonjour"];
 const defaultCertificateDir = Server.findCacheDir();
 
 describe('"bonjour" CLI option', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     fs.rmSync(defaultCertificateDir, { recursive: true, force: true });
   });
 

@@ -77,7 +77,7 @@ npx webpack serve
 
 Following options are available with `webpack serve`:
 
-```
+```text
 Usage: webpack serve|server|s [entries...] [options]
 
 Run the webpack dev server.
@@ -312,7 +312,7 @@ preflight requests with the methods and headers it asks for, and a plain `<scrip
 without `crossorigin`) is allowed by the page's `Referer`. Other origins are
 refused with `403`. A page with `Referrer-Policy: no-referrer` has to load the
 bundle with `crossorigin` (and `output.crossOriginLoading: "anonymous"`) instead.
-See the [allowed origins example](examples/allowed-origins/README.md).
+See the [allowed origins example](./examples/allowed-origins/README.md).
 
 With `allowedOrigins` set, the injected client is also handed a token that is
 new on every run. A hot client that carries it may connect from an origin the
@@ -381,7 +381,7 @@ out completely._
 
 ## Contributing
 
-We welcome your contributions! Please have a read of [CONTRIBUTING.md](CONTRIBUTING.md) for more information on how to get involved.
+We welcome your contributions! Please have a read of [CONTRIBUTING.md](./CONTRIBUTING.md) for more information on how to get involved.
 
 ## Attribution
 
@@ -389,7 +389,7 @@ This project is heavily inspired by [peerigon/nof5](https://github.com/peerigon/
 
 ## License
 
-#### [MIT](./LICENSE)
+### [MIT](./LICENSE)
 
 [npm]: https://img.shields.io/npm/v/webpack-dev-server.svg
 [npm-url]: https://npmjs.com/package/webpack-dev-server
@@ -405,7 +405,6 @@ This project is heavily inspired by [peerigon/nof5](https://github.com/peerigon/
 [hash-url]: https://twitter.com/search?q=webpack
 [middleware-url]: https://github.com/webpack/webpack-dev-middleware
 [stack-url]: https://stackoverflow.com/questions/tagged/webpack-dev-server
-[uglify-url]: https://github.com/webpack-contrib/uglifyjs-webpack-plugin
 [wjo-url]: https://github.com/webpack/webpack.js.org
 [downloads]: https://img.shields.io/npm/dm/webpack-dev-server.svg
 [contributors-url]: https://github.com/webpack/webpack-dev-server/graphs/contributors

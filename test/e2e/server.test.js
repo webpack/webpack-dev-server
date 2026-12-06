@@ -1086,7 +1086,7 @@ describe("server option", () => {
         await server.stop();
       });
 
-      it("should pass options to the 'https.createServer' method", async (t) => {
+      it("should pass options to the 'https.createServer' method", (t) => {
         t.assert.snapshot(normalizeOptions(createServerSpy.mock.calls[0][0]));
       });
 

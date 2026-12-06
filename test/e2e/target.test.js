@@ -48,11 +48,9 @@ describe("target", () => {
       const compiler = webpack({
         ...config,
         target,
-        ...(target === false || target === "es5"
-          ? {
-              output: { chunkFormat: "array-push", path: "/" },
-            }
-          : {}),
+        ...((target === false || target === "es5") && {
+          output: { chunkFormat: "array-push", path: "/" },
+        }),
       });
       const server = new Server({ port }, compiler);
 
@@ -81,7 +79,7 @@ describe("target", () => {
           const deadline = Date.now() + 10000;
 
           while (
-            !consoleMessages.some((message) => message.text() === "Hey.") &&
+            consoleMessages.every((message) => message.text() !== "Hey.") &&
             Date.now() < deadline
           ) {
             await new Promise((resolve) => {

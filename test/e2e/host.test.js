@@ -18,9 +18,7 @@ function getRequestHostname(host) {
     return ipv6 ? "[::1]" : ipv4 || "localhost";
   } else if (host === "0.0.0.0") {
     return "127.0.0.1";
-  } else if (host === "::") {
-    return "[::1]";
-  } else if (host === "::1") {
+  } else if (host === "::" || host === "::1") {
     return "[::1]";
   } else if (host === "local-ip") {
     return ipv4 || ipv6 || "127.0.0.1";
@@ -293,14 +291,5 @@ describe("host", () => {
     });
   }
 
-  // TODO need test on error
-  // it(`should throw an error on invalid host`, async () => {
-  //   const compiler = webpack(config);
-  //   const server = new Server({ port, host: "unknown.unknown" }, compiler);
-  //   const runDevServer = async () => {
-  //     await server.start();
-  //   };
-  //
-  //   return expect(runDevServer()).toBeDefined();
-  // });
+  it.todo("should throw an error on an invalid host");
 });

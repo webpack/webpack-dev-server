@@ -1,10 +1,8 @@
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 
-/** @typedef {import("webpack").Configuration} Configuration */
-/** @typedef {import("../../lib/Server").Configuration} DevServerConfiguration */
-/** @typedef {import("webpack").Compiler} Compiler */
-/** @typedef {import("webpack").MultiCompiler} MultiCompiler */
+/** @import { Configuration, Compiler, MultiCompiler } from "webpack" */
+/** @import { Configuration as DevServerConfiguration } from "../../lib/Server.js" */
 
 let server;
 

@@ -1,9 +1,7 @@
 import { launch } from "puppeteer";
 import { navigationTimeout, puppeteerArgs } from "./puppeteer-constants.js";
 
-/** @typedef {import("puppeteer").Browser} Browser */
-/** @typedef {import("puppeteer").Page} Page */
-/** @typedef {import("puppeteer").Device} Device */
+/** @import { Browser, Page, Device } from "puppeteer" */
 
 /**
  * @typedef {object} RunBrowserResult

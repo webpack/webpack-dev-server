@@ -2211,7 +2211,7 @@ describe("web socket server URL", () => {
         t.assert.snapshot(consoleMessages);
         t.assert.snapshot(
           pageErrors.map((pageError) =>
-            pageError.message.split("\n")[0].replace("SyntaxError: ", ""),
+            pageError.message.split("\n", 1)[0].replace("SyntaxError: ", ""),
           ),
         );
       } finally {
@@ -2274,7 +2274,7 @@ describe("web socket server URL", () => {
 
         t.assert.snapshot(consoleMessages);
         t.assert.snapshot(
-          pageErrors.map((pageError) => pageError.message.split("\n")[0]),
+          pageErrors.map((pageError) => pageError.message.split("\n", 1)[0]),
         );
       } finally {
         await browser.close();

@@ -653,9 +653,7 @@ describe("options", () => {
     function createTestCase(type, key, value) {
       it(`should ${
         type === "success" ? "successfully validate" : "throw an error on"
-      } the "${key}" option with '${stringifyValue(
-        value,
-      )}' value`, async (t) => {
+      } the "${key}" option with '${stringifyValue(value)}' value`, (t) => {
         const compiler = webpack(config);
         let thrownError;
 

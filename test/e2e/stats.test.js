@@ -1,4 +1,4 @@
-import { describe, test } from "node:test";
+import { describe, it } from "node:test";
 
 import { spyOn } from "jest-mock";
 import webpack from "webpack";
@@ -111,7 +111,7 @@ describe("stats", () => {
   }
 
   for (const testCase of cases) {
-    test(testCase.title, async (t) => {
+    it(testCase.title, async (t) => {
       const compiler = webpack({ ...config, ...testCase.webpackOptions });
       const devServerOptions = {
         port,

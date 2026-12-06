@@ -104,7 +104,7 @@ for (const key of Object.keys(listOfTests)) {
     value === 1
       ? (startPort += 1)
       : // eslint-disable-next-line no-loop-func
-        Array.from({ length: value }).map(() => (startPort += 1));
+        Array.from({ length: value }, () => (startPort += 1));
 }
 
 const busy = {};

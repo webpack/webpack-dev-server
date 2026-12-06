@@ -611,7 +611,7 @@ describe("historyApiFallback option", () => {
       });
 
       const responseGet = await page.evaluate(async () => {
-        const response = await fetch("/foo", { method: "GET" });
+        const response = await fetch("/foo");
 
         return {
           contentType: response.headers.get("content-type"),

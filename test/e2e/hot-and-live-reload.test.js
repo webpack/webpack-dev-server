@@ -354,9 +354,10 @@ describe("hot and live reload", () => {
         });
 
         ws.on("close", () => {
-          if (opened && received && !errored) {
-            resolve();
-          } else if (!webSocketServerLaunched && errored) {
+          if (
+            (opened && received && !errored) ||
+            (!webSocketServerLaunched && errored)
+          ) {
             resolve();
           }
         });
@@ -418,7 +419,7 @@ describe("hot and live reload", () => {
           ? testDevServerOptions.liveReload
           : true;
 
-      if (webSocketServerLaunched === false) {
+      if (!webSocketServerLaunched) {
         waitHot = false;
         waitLiveReload = false;
       }
