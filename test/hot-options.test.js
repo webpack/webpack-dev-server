@@ -318,6 +318,34 @@ describe("hot options", () => {
       });
     });
 
+    it("binds a socket on a port of its own where this server is bound", () => {
+      const wsOptions = (overrides, options = { port: 8081 }) =>
+        hotOptions({
+          devServerOptions: serverOptions({
+            webSocketServer: { type: "ws", options },
+            ...overrides,
+          }),
+          isTlsServer: false,
+        }).ws;
+
+      expect(wsOptions({ host: "127.0.0.1" }).host).toBe("127.0.0.1");
+      expect(wsOptions({ host: "localhost" }).host).toBe("localhost");
+      // An IPC socket is reached from this machine only.
+      expect(wsOptions({ ipc: "/tmp/wds.sock" }).host).toBe("127.0.0.1");
+      // Every interface, as asked.
+      expect(wsOptions({ host: "0.0.0.0" }).host).toBeUndefined();
+      expect(wsOptions({ host: "::" }).host).toBeUndefined();
+      expect(wsOptions({ host: undefined }).host).toBeUndefined();
+      // What the socket's own options say wins.
+      expect(
+        wsOptions({ host: "127.0.0.1" }, { port: 8081, host: "0.0.0.0" }).host,
+      ).toBe("0.0.0.0");
+      // No port of its own: it shares this server's, and binds nothing.
+      expect(
+        wsOptions({ host: "127.0.0.1" }, { perMessageDeflate: true }),
+      ).not.toHaveProperty("host");
+    });
+
     it("hands no ws options over the event stream", () => {
       const result = hotOptions({
         devServerOptions: serverOptions({
