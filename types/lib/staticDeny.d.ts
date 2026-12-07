@@ -16,6 +16,8 @@ export function createNameMatcher(patterns: string[]): NameMatcher;
  * @typedef {object} RequestCheck
  * @property {boolean} denied whether the request is for a denied file
  * @property {string=} served the path (decoded, from the directory, with a leading `/`) of the index or extension file that was checked in place of the request path: serve exactly that one, as later candidates were not checked
+ * @property {string=} index the name of that index, when it is one
+ * @property {string=} extension the extension of that file, when it is one
  */
 /**
  * @typedef {object} StaticDeny
@@ -61,6 +63,14 @@ export type RequestCheck = {
    * the path (decoded, from the directory, with a leading `/`) of the index or extension file that was checked in place of the request path: serve exactly that one, as later candidates were not checked
    */
   served?: string | undefined;
+  /**
+   * the name of that index, when it is one
+   */
+  index?: string | undefined;
+  /**
+   * the extension of that file, when it is one
+   */
+  extension?: string | undefined;
 };
 export type StaticDeny = {
   /**

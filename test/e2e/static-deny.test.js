@@ -11,7 +11,7 @@ import Server from "../../lib/Server.js";
 import config from "../fixtures/client-config/webpack.config.js";
 import portsMap from "../ports-map.js";
 
-const port = portsMap["static-deny"];
+const [port, mountedPort] = portsMap["static-deny"];
 const origin = `http://localhost:${port}`;
 
 describe("static.deny", () => {
@@ -45,6 +45,11 @@ describe("static.deny", () => {
       "race/index2.html",
       "race/page.html",
       "race/page.htm",
+      "dot-index/.home.html",
+      "plain/page.html",
+      "plain/index.html",
+      "own/page.html",
+      ...(path.sep === "/" ? ["back\\slash.html"] : []),
     ]) {
       fs.mkdirSync(path.dirname(path.join(directory, file)), {
         recursive: true,
@@ -59,7 +64,7 @@ describe("static.deny", () => {
 
   async function serve(staticOptions, serverOptions = {}, configOptions = {}) {
     const server = new Server(
-      { port, static: { directory, ...staticOptions }, ...serverOptions },
+      { port, ...serverOptions, static: { directory, ...staticOptions } },
       webpack({ ...config, ...configOptions }),
     );
 
@@ -382,6 +387,154 @@ describe("static.deny", () => {
     });
   });
 
+  describe("names `serve-static` adds, served as before", () => {
+    let server;
+
+    before(async () => {
+      server = await serve(
+        {
+          deny: ["unrelated.txt"],
+          staticOptions: { extensions: "html", index: ".home.html" },
+        },
+        {
+          // Answered by a handler of its own in place of the stock one.
+          setupMiddlewares: (middlewares) => {
+            const at = middlewares.findIndex(
+              (middleware) => middleware.name === "express-static",
+            );
+
+            middlewares.splice(at, 0, {
+              name: "own-page",
+              path: "/own",
+              middleware: (req, res, next) => {
+                if (req.url === "/page") {
+                  res.end("own page");
+                  return;
+                }
+
+                next();
+              },
+            });
+
+            return middlewares;
+          },
+        },
+      );
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("takes `extensions` as a single string", async () => {
+      await request(origin).get("/plain/page").expect(200, "plain/page.html");
+    });
+
+    it("serves a dotfile index for the directory, not the dotfile itself", async () => {
+      await request(origin)
+        .get("/dot-index/")
+        .expect(200, "dot-index/.home.html");
+      await request(origin).get("/dot-index/.home.html").expect(404);
+    });
+
+    it("still redirects a directory to its trailing slash", async () => {
+      await request(origin)
+        .get("/plain")
+        .expect(301)
+        .expect("Location", "/plain/");
+    });
+
+    it("still redirects where the directory is mounted to its trailing slash", async () => {
+      const mounted = await serve(
+        {
+          directory: path.join(directory, "plain"),
+          deny: ["unrelated.txt"],
+          publicPath: "/mounted",
+        },
+        { port: mountedPort },
+      );
+
+      try {
+        await request(`http://localhost:${mountedPort}`)
+          .get("/mounted")
+          .expect(301)
+          .expect("Location", "/mounted/");
+      } finally {
+        await mounted.stop();
+      }
+    });
+
+    it("hands a handler of your own the request as it came", async () => {
+      await request(origin).get("/own/page").expect(200, "own page");
+    });
+
+    it("reads a backslash as part of a name on POSIX", async (t) => {
+      if (path.sep !== "/") {
+        t.skip("a backslash is a separator here");
+        return;
+      }
+
+      await request(origin)
+        .get("/back%5C%73lash")
+        .expect(200, "back\\slash.html");
+    });
+  });
+
+  describe("the hot endpoint, while a build is under way", () => {
+    let server;
+    let release = () => {};
+    let held = Promise.resolve();
+
+    before(async () => {
+      server = await serve(
+        { deny: true },
+        { webSocketServer: "sse" },
+        {
+          plugins: [
+            ...(config.plugins || []),
+            {
+              apply(compiler) {
+                compiler.hooks.make.tapPromise("hold", () => held);
+              },
+            },
+          ],
+        },
+      );
+      await new Promise((resolve) => {
+        server.middleware.waitUntilValid(resolve);
+      });
+    });
+
+    after(async () => {
+      release();
+      await server.stop();
+    });
+
+    it("answers without waiting for the build", async () => {
+      ({ promise: held, resolve: release } = Promise.withResolvers());
+      server.middleware.invalidate();
+
+      try {
+        const hotPath = server.middleware.context.hot.path;
+        const response = await new Promise((resolve, reject) => {
+          const req = http.get(`${origin}${hotPath}`, (res) => {
+            resolve(res);
+            req.destroy();
+          });
+
+          req.on("error", reject);
+          req.setTimeout(2000, () => req.destroy(new Error("timed out")));
+        });
+
+        expect(server.middleware.context.state).toBe(false);
+        expect(response.statusCode).toBe(200);
+        expect(response.headers["content-type"]).toMatch(/^text\/event-stream/);
+      } finally {
+        release();
+      }
+    });
+  });
+
   describe("names that fold to a denied one", () => {
     let server;
 
@@ -494,25 +647,6 @@ describe("static.deny", () => {
       expect((await rawGet("/a/../../x")).status).not.toBe(200);
       // Not a URL at all.
       expect((await rawGet("//[")).status).not.toBe(200);
-
-      // The hot endpoint is answered without waiting for a file lookup.
-      const hotPath = server.middleware.context.hot?.path;
-
-      if (hotPath) {
-        // An event stream that stays open: the status line is the answer.
-        const status = await new Promise((resolve, reject) => {
-          const req = http.get(`${origin}${hotPath}`, (res) => {
-            resolve(res.statusCode);
-            req.destroy();
-          });
-
-          req.on("error", reject);
-          req.setTimeout(2000, () => req.destroy(new Error("timed out")));
-        });
-
-        expect(status).toBeDefined();
-        expect(status).not.toBe(403);
-      }
     });
 
     it("still serves the build and the rest of the directory", async () => {

@@ -141,6 +141,10 @@ describe("static.deny patterns", () => {
     expect(matches("\uFB03.txt")).toBe(true);
     expect(matches("o\uFB03ce")).toBe(true);
     expect(matches("ab.txt")).toBe(false);
+    // U+0344 is one character, though it decomposes into two marks.
+    expect(matches("\u0344.txt")).toBe(true);
+    // As is `e` with a combining accent.
+    expect(matches("e\u0301.txt")).toBe(true);
   });
 
   it("compare literals by character, outside the Basic Multilingual Plane too", async () => {
@@ -164,6 +168,12 @@ describe("static.deny patterns", () => {
       true,
     );
     expect(createNameMatcher(["\u039F\u03A3.txt"])("\u03BF\u03C3.txt")).toBe(
+      true,
+    );
+    expect(createNameMatcher(["\u039F\u03A3.txt"])("\u03BF\u03C2.txt")).toBe(
+      true,
+    );
+    expect(createNameMatcher(["\u03BF\u03C2.txt"])("\u039F\u03A3.TXT")).toBe(
       true,
     );
   });
