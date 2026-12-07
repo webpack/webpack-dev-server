@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -40,6 +41,10 @@ describe("static.deny", () => {
       "page.html",
       "multi/index.html",
       "multi/index2.html",
+      "race/index.html",
+      "race/index2.html",
+      "race/page.html",
+      "race/page.htm",
     ]) {
       fs.mkdirSync(path.dirname(path.join(directory, file)), {
         recursive: true,
@@ -317,6 +322,66 @@ describe("static.deny", () => {
     });
   });
 
+  describe("a file `serve-static` adds that goes away once checked", () => {
+    let server;
+
+    before(async () => {
+      server = await serve(
+        {
+          deny: ["index2.html", "page.htm"],
+          staticOptions: {
+            extensions: ["html", "htm"],
+            index: ["index.html", "index2.html"],
+          },
+        },
+        {
+          // Take away the file the guard approved, before it is served.
+          setupMiddlewares: (middlewares) => {
+            const at = middlewares.findIndex(
+              (middleware) => middleware.name === "express-static",
+            );
+
+            middlewares.splice(at, 0, {
+              name: "remove-approved",
+              middleware: (req, res, next) => {
+                const approved = {
+                  "/race/": "race/index.html",
+                  "/race/page": "race/page.html",
+                }[req.originalUrl];
+
+                if (approved) {
+                  fs.rmSync(path.join(directory, approved), { force: true });
+                }
+
+                next();
+              },
+            });
+
+            return middlewares;
+          },
+        },
+      );
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("does not serve the next one in its place", async () => {
+      // What answers instead (a directory listing, a 404) does not matter;
+      // the denied file must not.
+      const index = await request(origin).get("/race/");
+
+      expect(index.status).not.toBe(403);
+      expect(index.text).not.toBe("race/index2.html");
+
+      const page = await request(origin).get("/race/page").buffer(true);
+
+      expect(page.status).not.toBe(403);
+      expect(page.text).not.toBe("race/page.htm");
+    });
+  });
+
   describe("names that fold to a denied one", () => {
     let server;
 
@@ -434,12 +499,19 @@ describe("static.deny", () => {
       const hotPath = server.middleware.context.hot?.path;
 
       if (hotPath) {
-        const response = await request(origin)
-          .get(hotPath)
-          .timeout(2000)
-          .catch((error) => error.response);
+        // An event stream that stays open: the status line is the answer.
+        const status = await new Promise((resolve, reject) => {
+          const req = http.get(`${origin}${hotPath}`, (res) => {
+            resolve(res.statusCode);
+            req.destroy();
+          });
 
-        expect(response?.status).not.toBe(403);
+          req.on("error", reject);
+          req.setTimeout(2000, () => req.destroy(new Error("timed out")));
+        });
+
+        expect(status).toBeDefined();
+        expect(status).not.toBe(403);
       }
     });
 

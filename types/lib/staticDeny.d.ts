@@ -13,9 +13,15 @@ export function createNameMatcher(patterns: string[]): NameMatcher;
  * @property {{ index?: boolean | string | string[], extensions?: boolean | string[] }=} staticOptions its `staticOptions`, for the names `serve-static` adds to a request
  */
 /**
+ * @typedef {object} RequestCheck
+ * @property {boolean} denied whether the request is for a denied file
+ * @property {string=} served the path (decoded, from the directory, with a leading `/`) of the index or extension file that was checked in place of the request path: serve exactly that one, as later candidates were not checked
+ */
+/**
  * @typedef {object} StaticDeny
  * @property {NameMatcher} isNameDenied whether one file name must not be served or listed
  * @property {(pathname: string) => Promise<boolean>} isRequestDenied whether `serve-static` would answer this request path (relative to where the directory is mounted, still encoded) with a denied file
+ * @property {(pathname: string) => Promise<RequestCheck>} checkRequest the same check, and the file it approved in place of the path, when `serve-static` would add an index or an extension to it
  * @property {(filename: string) => Promise<boolean>} isFileDenied whether an absolute path is inside the directory, under a denied name
  */
 /**
@@ -46,6 +52,16 @@ export type StaticDenyOptions = {
       }
     | undefined;
 };
+export type RequestCheck = {
+  /**
+   * whether the request is for a denied file
+   */
+  denied: boolean;
+  /**
+   * the path (decoded, from the directory, with a leading `/`) of the index or extension file that was checked in place of the request path: serve exactly that one, as later candidates were not checked
+   */
+  served?: string | undefined;
+};
 export type StaticDeny = {
   /**
    * whether one file name must not be served or listed
@@ -55,6 +71,10 @@ export type StaticDeny = {
    * whether `serve-static` would answer this request path (relative to where the directory is mounted, still encoded) with a denied file
    */
   isRequestDenied: (pathname: string) => Promise<boolean>;
+  /**
+   * the same check, and the file it approved in place of the path, when `serve-static` would add an index or an extension to it
+   */
+  checkRequest: (pathname: string) => Promise<RequestCheck>;
   /**
    * whether an absolute path is inside the directory, under a denied name
    */

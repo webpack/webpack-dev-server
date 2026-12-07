@@ -143,6 +143,31 @@ describe("static.deny patterns", () => {
     expect(matches("ab.txt")).toBe(false);
   });
 
+  it("compare literals by character, outside the Basic Multilingual Plane too", async () => {
+    const { createNameMatcher } = await import("../lib/staticDeny.js");
+    const matches = createNameMatcher(["\u{1F600}.txt", "\u{1F600}*.md"]);
+
+    expect(matches("\u{1F600}.txt")).toBe(true);
+    expect(matches("\u{1F600}notes.md")).toBe(true);
+    expect(matches("\u{1F601}.txt")).toBe(false);
+  });
+
+  it("fold a pattern and a name the same way", async () => {
+    const { createNameMatcher } = await import("../lib/staticDeny.js");
+
+    // Composed and decomposed `é`, either way round.
+    expect(createNameMatcher(["\u00E9.txt"])("e\u0301.txt")).toBe(true);
+    expect(createNameMatcher(["e\u0301.txt"])("\u00E9.txt")).toBe(true);
+    expect(createNameMatcher(["e\u0301.txt"])("E\u0301.TXT")).toBe(true);
+    // A final capital sigma, which lowercases by its context.
+    expect(createNameMatcher(["\u039F\u03A3.txt"])("\u039F\u03A3.txt")).toBe(
+      true,
+    );
+    expect(createNameMatcher(["\u039F\u03A3.txt"])("\u03BF\u03C3.txt")).toBe(
+      true,
+    );
+  });
+
   it("compile brace groups without expanding every combination", async () => {
     const { createNameMatcher } = await import("../lib/staticDeny.js");
     const start = Date.now();
