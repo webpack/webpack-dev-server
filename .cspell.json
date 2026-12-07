@@ -77,7 +77,11 @@
     "geomanist",
     "nodenext",
     "WHATWG",
-    "Referer"
+    "Referer",
+    "casefolding",
+    "casefolded",
+    "APFS",
+    "fullwidth"
   ],
   "ignorePaths": [
     "CHANGELOG.md",

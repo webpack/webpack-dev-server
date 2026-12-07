@@ -330,6 +330,10 @@ directory, matched against each segment of the request path, case-insensitively.
 `true` refuses `.env`, `.env.*`, keys and certificates (`*.{crt,pem,key,p12,pfx,cer,der}`),
 `.npmrc`, `.yarnrc.yml` and `.git` with `403`, and leaves them out of directory
 listings; a list of patterns (with `*`, `?` and `{a,b}`) refuses those instead.
+A file is refused under whatever name reaches it: a name `staticOptions.extensions`
+or `index` completes, a `historyApiFallback` rewrite, another spelling the file
+system resolves to it (case, short names, Unicode variants), or the build output
+when it shares the directory. Denied files are not watched either.
 It will be `true` by default in the next major release.
 
 ```js
