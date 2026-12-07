@@ -1596,6 +1596,33 @@ declare class Server<
    */
   static #isLoopbackHostname(hostname: string): boolean;
   /**
+   * Add names to a `Vary` header, once each.
+   * @param {number | string | string[] | undefined} value the header as it is
+   * @param {string[]} names names to add
+   * @returns {string} the header with them
+   */
+  static #mergeVary(
+    value: number | string | string[] | undefined,
+    names: string[],
+  ): string;
+  /**
+   * Keep what `allowedOrigins` decided for a response once a handler further
+   * down — a proxy, above all — has set headers of its own. Those are set
+   * with `setHeader`, which replaces a header of the same name and leaves
+   * the rest. A target's `Vary` would drop the request headers the answer
+   * depends on, and a cache would hand one page's answer to another. A target
+   * that leaves out `Access-Control-Allow-Origin` for an origin it refuses,
+   * but still sends `Access-Control-Allow-Credentials`, would pair that with
+   * the origin allowed here without credentials, and the browser would read
+   * it as a credentialed grant.
+   * @param {ServerResponse} response response
+   * @param {boolean} withCredentials whether credentials were granted here
+   */
+  static #keepCrossOriginHeaders(
+    response: ServerResponse,
+    withCredentials: boolean,
+  ): void;
+  /**
    * @param {Configuration<A, S> | undefined} options options
    * @param {(Compiler | MultiCompiler)=} compiler compiler, omitted when the server is used as a plugin via `apply()`
    */
