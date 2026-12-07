@@ -911,7 +911,7 @@ describe("API", () => {
       expect(isValidHost).toBe(true);
     });
 
-    it('should allow URLs with scheme for checking origin when the "option.client.webSocketURL" is object', async (t) => {
+    it('should answer to the "option.client.webSocketURL" hostname as a host, not trust it as an origin', async (t) => {
       const options = {
         port,
         client: {
@@ -969,9 +969,10 @@ describe("API", () => {
           });
           await webSocketClosed;
 
-          if (!server.isValidHost(headers, "origin")) {
-            throw new Error("Validation didn't fail");
-          }
+          // The hostname a client connects to is a `Host` this server
+          // answers to, not an origin it trusts.
+          expect(server.isValidHost({ host: "test.host" }, "host")).toBe(true);
+          expect(server.isValidHost(headers, "origin")).toBe(false);
 
           expect(
             consoleMessages.some((message) =>
