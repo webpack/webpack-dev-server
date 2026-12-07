@@ -63,6 +63,36 @@ describe("static.deny", () => {
     return server;
   }
 
+  /**
+   * A request sent as written, for targets a client library would rewrite.
+   * @param {string} target request target
+   * @returns {Promise<{ status: number, body: string }>} the response
+   */
+  function rawGet(target) {
+    return new Promise((resolve, reject) => {
+      const socket = net.connect(port, "localhost", () => {
+        socket.write(
+          `GET ${target} HTTP/1.1\r\nHost: localhost:${port}\r\nConnection: close\r\n\r\n`,
+        );
+      });
+      let data = "";
+
+      socket.setEncoding("utf8");
+      socket.on("data", (chunk) => {
+        data += chunk;
+      });
+      socket.on("end", () => {
+        const [head, ...rest] = data.split("\r\n\r\n");
+
+        resolve({
+          status: Number(head.split(" ", 2)[1]),
+          body: rest.join("\r\n\r\n"),
+        });
+      });
+      socket.on("error", reject);
+    });
+  }
+
   describe("left out, as it is by default", () => {
     let server;
 
@@ -145,6 +175,18 @@ describe("static.deny", () => {
       await request(origin).get("/notes.md").expect(200);
     });
 
+    it("leaves other methods to the handlers after it", async () => {
+      const response = await request(origin).post("/.env");
+
+      expect(response.status).not.toBe(403);
+    });
+
+    it("answers a path through a file, or out of the directory, as before", async () => {
+      // Whatever `serve-static` answers (ENOTDIR), it is not the file.
+      expect((await request(origin).get("/index.txt/x")).status).not.toBe(200);
+      expect((await rawGet("/%2e%2e/outside.txt")).status).not.toBe(200);
+    });
+
     it("leaves them out of the directory listing", async () => {
       const { text } = await request(origin).get("/listing/").expect(200);
 
@@ -171,36 +213,6 @@ describe("static.deny", () => {
       await request(origin).get("/cert.PEM").expect(200);
     });
   });
-
-  /**
-   * A request sent as written, for targets a client library would rewrite.
-   * @param {string} target request target
-   * @returns {Promise<{ status: number, body: string }>} the response
-   */
-  function rawGet(target) {
-    return new Promise((resolve, reject) => {
-      const socket = net.connect(port, "localhost", () => {
-        socket.write(
-          `GET ${target} HTTP/1.1\r\nHost: localhost:${port}\r\nConnection: close\r\n\r\n`,
-        );
-      });
-      let data = "";
-
-      socket.setEncoding("utf8");
-      socket.on("data", (chunk) => {
-        data += chunk;
-      });
-      socket.on("end", () => {
-        const [head, ...rest] = data.split("\r\n\r\n");
-
-        resolve({
-          status: Number(head.split(" ", 2)[1]),
-          body: rest.join("\r\n\r\n"),
-        });
-      });
-      socket.on("error", reject);
-    });
-  }
 
   describe("request targets `serve-static` reads differently", () => {
     let server;
@@ -412,9 +424,49 @@ describe("static.deny", () => {
       await request(origin).get("/nested/.env.production").expect(403);
     });
 
+    it("leaves requests the middleware refuses or answers itself to it", async () => {
+      // Refused by webpack-dev-middleware for walking out of the output path.
+      expect((await rawGet("/a/../../x")).status).not.toBe(200);
+      // Not a URL at all.
+      expect((await rawGet("//[")).status).not.toBe(200);
+
+      // The hot endpoint is answered without waiting for a file lookup.
+      const hotPath = server.middleware.context.hot?.path;
+
+      if (hotPath) {
+        const response = await request(origin)
+          .get(hotPath)
+          .timeout(2000)
+          .catch((error) => error.response);
+
+        expect(response?.status).not.toBe(403);
+      }
+    });
+
     it("still serves the build and the rest of the directory", async () => {
       await request(origin).get("/main.js").expect(200);
       await request(origin).get("/index.txt").expect(200);
+    });
+  });
+
+  describe("with a proxy, and not watched", () => {
+    let server;
+
+    before(async () => {
+      server = await serve(
+        { deny: true, watch: false, staticOptions: { dotfiles: "allow" } },
+        { proxy: [{ context: ["/api"], target: "http://localhost:1" }] },
+      );
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("refuses denied files all the same", async () => {
+      await request(origin).get("/.env").expect(403);
+      await request(origin).get("/index.txt").expect(200);
+      expect(server.staticWatchers).toHaveLength(0);
     });
   });
 
