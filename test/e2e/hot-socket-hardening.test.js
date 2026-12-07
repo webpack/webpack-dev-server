@@ -46,16 +46,21 @@ function handshake(path, extraHeaders = {}) {
  * @returns {Promise<string>} what the server wrote before closing
  */
 function readUntilClose(socket) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     let data = "";
+    const timer = globalThis.setTimeout(() => {
+      socket.destroy();
+      reject(new Error(`Left open, after: ${JSON.stringify(data)}`));
+    }, 3000);
 
     socket.setEncoding("utf8");
     socket.on("data", (chunk) => {
       data += chunk;
     });
-    socket.on("close", () => resolve(data));
-    // Left open: what was written so far.
-    globalThis.setTimeout(() => socket.destroy(), 3000);
+    socket.on("close", () => {
+      globalThis.clearTimeout(timer);
+      resolve(data);
+    });
   });
 }
 
@@ -100,6 +105,13 @@ describe("hot socket hardening", () => {
     server = new Server({ port, host: "127.0.0.1" }, webpack(config));
     await server.start();
 
+    // Another listener that leaves the upgrade pending, as a proxy's does
+    // while it resolves: the socket stays open, with no `error` listener but
+    // the one this server adds, for the reset to reach.
+    const received = [];
+
+    server.server.on("upgrade", (req) => received.push(req.url));
+
     const uncaught = [];
     const onUncaught = (error) => uncaught.push(error);
 
@@ -110,6 +122,8 @@ describe("hot socket hardening", () => {
         const socket = await handshake(path);
 
         await setTimeout(100);
+        expect(received).toContain(path);
+        expect(socket.destroyed).toBe(false);
         socket.resetAndDestroy();
         await setTimeout(100);
       }
@@ -152,5 +166,37 @@ describe("hot socket hardening", () => {
 
     expect(result.closed).toBe(true);
     expect(result.messages.join("\n")).toMatch(/Invalid Host\/Origin header/);
+  });
+  it("guards a middleware that setupMiddlewares assigned", async () => {
+    const subscribed = [];
+
+    server = new Server(
+      {
+        port,
+        host: "127.0.0.1",
+        setupMiddlewares: (middlewares, devServer) => {
+          // A stand-in for a middleware of the user's own, such as one a Hono
+          // app builds: all this server asks of it here is `onConnect`.
+          const middleware = (req, res, next) => next();
+
+          middleware.onConnect = (listener) => subscribed.push(listener);
+          middleware.waitUntilValid = (callback) => callback?.();
+          middleware.close = (callback) => callback?.();
+          devServer.middleware = middleware;
+
+          return middlewares;
+        },
+      },
+      webpack(config),
+    );
+
+    await server.setup();
+
+    expect(subscribed).toHaveLength(1);
+
+    // Called again, as `setup()` paths may: still one subscription.
+    server.guardHotEndpoint();
+
+    expect(subscribed).toHaveLength(1);
   });
 });
