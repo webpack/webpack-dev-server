@@ -10,6 +10,10 @@ import config from "../fixtures/static/webpack.config.js";
 import portsMap from "../ports-map.js";
 
 const [defaultAppPort, connectAppPort] = portsMap["error-responses"];
+// A `file:` URL `fileURLToPath` refuses on every platform: an encoded `/`.
+// One with a host (`file://x/y`) throws on POSIX only; on Windows it is a UNC
+// path, which `launch-editor` turns down later, on its own.
+const unreadableFileName = "file:///a%2Fb";
 const staticDirectory = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../fixtures/static/static",
@@ -60,7 +64,7 @@ describe("error responses", () => {
     it("answers 400 to open-editor with a fileName launch-editor cannot read", async () => {
       const response = await request(server.app)
         .get("/webpack-dev-server/open-editor")
-        .query({ fileName: "file://x/y" })
+        .query({ fileName: unreadableFileName })
         .set("Host", "localhost");
 
       expect(response.status).toBe(400);
@@ -86,7 +90,7 @@ describe("error responses", () => {
       it(`answers 400 to a ${method.toUpperCase()} open-editor with a fileName launch-editor cannot read, and keeps serving`, async () => {
         const agent = request(server.app);
         const response = await agent[method]("/webpack-dev-server/open-editor")
-          .query({ fileName: "file://x/y" })
+          .query({ fileName: unreadableFileName })
           .set("Host", "localhost");
 
         expect(response.status).toBe(400);
