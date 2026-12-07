@@ -480,6 +480,53 @@ describe("static.deny", () => {
     });
   });
 
+  describe("an empty extension", () => {
+    let server;
+
+    before(async () => {
+      if (process.platform !== "win32") {
+        fs.mkdirSync(path.join(directory, "empty-extension"), {
+          recursive: true,
+        });
+        fs.writeFileSync(
+          path.join(directory, "empty-extension/page."),
+          "empty-extension/page.",
+        );
+      }
+
+      server = await serve({
+        deny: ["unrelated.txt"],
+        staticOptions: { extensions: [""] },
+      });
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("serves the file it adds", async (t) => {
+      if (process.platform === "win32") {
+        t.skip("a name cannot end with a dot here");
+        return;
+      }
+
+      const response = await request(origin)
+        .get("/empty-extension/page")
+        .buffer(true)
+        .parse((res, callback) => {
+          let data = "";
+
+          res.on("data", (chunk) => {
+            data += chunk;
+          });
+          res.on("end", () => callback(null, data));
+        })
+        .expect(200);
+
+      expect(response.body).toBe("empty-extension/page.");
+    });
+  });
+
   describe("the hot endpoint, while a build is under way", () => {
     let server;
     let release = () => {};

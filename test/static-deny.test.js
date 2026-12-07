@@ -178,6 +178,19 @@ describe("static.deny patterns", () => {
     );
   });
 
+  it("let `*` take any part of a character, and `?` only a whole one", async () => {
+    const { createNameMatcher } = await import("../lib/staticDeny.js");
+
+    // `t` and U+0305 COMBINING OVERLINE are one character.
+    expect(createNameMatcher(["secret*"])("secret\u0305.txt")).toBe(true);
+    expect(createNameMatcher(["{a,b}*"])("b\u0305")).toBe(true);
+    // U+FB03 folds to `ffi`.
+    expect(createNameMatcher(["*i"])("\uFB03")).toBe(true);
+    expect(createNameMatcher(["f*"])("\uFB03")).toBe(true);
+    expect(createNameMatcher(["*f"])("\uFB03")).toBe(false);
+    expect(createNameMatcher(["s?i"])("s\uFB03")).toBe(false);
+  });
+
   it("compile brace groups without expanding every combination", async () => {
     const { createNameMatcher } = await import("../lib/staticDeny.js");
     const start = Date.now();
