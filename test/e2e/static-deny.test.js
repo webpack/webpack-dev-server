@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -30,6 +31,10 @@ describe("static.deny", () => {
       "notes.md",
       "listing/readme.txt",
       "listing/private.key",
+      "internal.html",
+      "docs/index.html",
+      "private/a.txt",
+      "\u{1F600}.txt",
     ]) {
       fs.mkdirSync(path.dirname(path.join(directory, file)), {
         recursive: true,
@@ -42,10 +47,10 @@ describe("static.deny", () => {
     fs.rmSync(directory, { recursive: true, force: true });
   });
 
-  async function serve(staticOptions) {
+  async function serve(staticOptions, serverOptions = {}, configOptions = {}) {
     const server = new Server(
-      { port, static: { directory, ...staticOptions } },
-      webpack(config),
+      { port, static: { directory, ...staticOptions }, ...serverOptions },
+      webpack({ ...config, ...configOptions }),
     );
 
     await server.start();
@@ -159,6 +164,238 @@ describe("static.deny", () => {
       await request(origin).get("/index.txt").expect(403);
       await request(origin).get("/server.key").expect(403);
       await request(origin).get("/cert.PEM").expect(200);
+    });
+  });
+
+  /**
+   * A request sent as written, for targets a client library would rewrite.
+   * @param {string} target request target
+   * @returns {Promise<{ status: number, body: string }>} the response
+   */
+  function rawGet(target) {
+    return new Promise((resolve, reject) => {
+      const socket = net.connect(port, "localhost", () => {
+        socket.write(
+          `GET ${target} HTTP/1.1\r\nHost: localhost:${port}\r\nConnection: close\r\n\r\n`,
+        );
+      });
+      let data = "";
+
+      socket.setEncoding("utf8");
+      socket.on("data", (chunk) => {
+        data += chunk;
+      });
+      socket.on("end", () => {
+        const [head, ...rest] = data.split("\r\n\r\n");
+
+        resolve({
+          status: Number(head.split(" ", 2)[1]),
+          body: rest.join("\r\n\r\n"),
+        });
+      });
+      socket.on("error", reject);
+    });
+  }
+
+  describe("request targets `serve-static` reads differently", () => {
+    let server;
+
+    before(async () => {
+      server = await serve({
+        deny: [".env", "*.key", ".git", "private"],
+        staticOptions: { dotfiles: "allow" },
+      });
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("refuses a denied file followed by `#`", async () => {
+      expect((await rawGet("/server.key#")).status).toBe(403);
+      expect((await rawGet("/.env#x")).status).toBe(403);
+      expect((await rawGet("/.git/config#")).status).toBe(403);
+    });
+
+    it("refuses a denied directory in an absolute-form target", async () => {
+      // cspell:disable-next-line
+      const response = await rawGet("http://h%70rivate/a.txt");
+
+      expect(response.status).not.toBe(200);
+      expect(response.body).not.toContain("private/a.txt");
+      expect((await rawGet("http://localhost/private/a.txt")).status).toBe(403);
+    });
+  });
+
+  describe("names `serve-static` adds itself", () => {
+    let server;
+
+    before(async () => {
+      server = await serve({
+        deny: ["internal.html", "index.html"],
+        staticOptions: { extensions: ["html"] },
+      });
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("refuses a denied file reached through `extensions`", async () => {
+      await request(origin).get("/internal.html").expect(403);
+      await request(origin).get("/internal").expect(403);
+      await request(origin).get("/internal/.").expect(403);
+      // cspell:disable-next-line
+      await request(origin).get("/%69nternal").expect(403);
+    });
+
+    it("refuses a denied directory index", async () => {
+      await request(origin).get("/docs/").expect(403);
+      await request(origin).get("/docs/index.html").expect(403);
+    });
+
+    it("serves everything else", async () => {
+      await request(origin).get("/index.txt").expect(200);
+    });
+  });
+
+  describe("names that fold to a denied one", () => {
+    let server;
+
+    before(async () => {
+      server = await serve({ deny: true });
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("refuses Unicode spellings that compare equal", async () => {
+      // KELVIN SIGN for `k`, a zero-width non-joiner, a fullwidth `E`.
+      await request(origin).get("/server.%E2%84%AAey").expect(403);
+      await request(origin).get("/%E2%80%8C.env").expect(403);
+      await request(origin).get("/.%EF%BC%A5nv").expect(403);
+    });
+
+    it("refuses a name with trailing dots or spaces on any platform", async () => {
+      await request(origin).get("/server.key.").expect(403);
+      await request(origin).get("/server.key..%20").expect(403);
+    });
+  });
+
+  describe("patterns that are costly as a regular expression", () => {
+    let server;
+
+    before(async () => {
+      server = await serve({ deny: ["*-*-*.json", "?.txt", "{unclosed"] });
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("answers a long path promptly", async () => {
+      const start = Date.now();
+
+      // `send` names the outcome (a name this long is 414 on most disks);
+      // what matters is that the check let it through at once.
+      const response = await request(origin).get(`/${"-".repeat(8000)}`);
+
+      expect(response.status).not.toBe(200);
+      expect(Date.now() - start).toBeLessThan(2000);
+    });
+
+    it("lets `?` match one character outside the Basic Multilingual Plane", async () => {
+      await request(origin).get("/%F0%9F%98%80.txt").expect(403);
+    });
+
+    it("reads an unclosed `{` as an ordinary character", async () => {
+      await request(origin).get("/index.txt").expect(200);
+    });
+  });
+
+  describe("with historyApiFallback rewrites", () => {
+    let server;
+
+    before(async () => {
+      server = await serve(
+        { deny: true, staticOptions: { dotfiles: "allow" } },
+        {
+          historyApiFallback: {
+            rewrites: [{ from: /^\/secret$/, to: "/server.key" }],
+          },
+        },
+      );
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("refuses a rewrite to a denied file", async () => {
+      await request(origin)
+        .get("/secret")
+        .set("Accept", "text/html")
+        .expect(403);
+    });
+  });
+
+  describe("with writeToDisk and the output path in the static directory", () => {
+    let server;
+
+    before(async () => {
+      server = await serve(
+        { deny: true, staticOptions: { dotfiles: "allow" } },
+        { devMiddleware: { writeToDisk: true } },
+        { output: { path: directory } },
+      );
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("refuses the denied files webpack-dev-middleware would serve", async () => {
+      await request(origin).get("/.env").expect(403);
+      await request(origin).get("/server.key").expect(403);
+      await request(origin).get("/nested/.env.production").expect(403);
+    });
+
+    it("still serves the build and the rest of the directory", async () => {
+      await request(origin).get("/main.js").expect(200);
+      await request(origin).get("/index.txt").expect(200);
+    });
+  });
+
+  describe("watched", () => {
+    let server;
+
+    before(async () => {
+      server = await serve({ deny: true, watch: true });
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("does not watch denied files, so changes to them are not announced", async () => {
+      const [watcher] = server.staticWatchers;
+
+      if (Object.keys(watcher.getWatched()).length === 0) {
+        await new Promise((resolve) => {
+          watcher.once("ready", resolve);
+        });
+      }
+
+      const watched = Object.entries(watcher.getWatched())
+        .flatMap(([dir, names]) => names.map((name) => path.join(dir, name)))
+        .map((file) => path.relative(directory, file));
+
+      expect(watched).toContain("index.txt");
+      expect(watched).not.toContain("server.key");
+      expect(watched).not.toContain(".env");
+      expect(watched).not.toContain(".git");
+      expect(watched).not.toContain(path.join("nested", ".env.production"));
     });
   });
 });
