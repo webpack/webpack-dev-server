@@ -101,6 +101,19 @@ describe("allowedOrigins", () => {
           origin: "http://attacker.example",
         }),
       ).toBe(false);
+      // Its own page, browsed under that name, is still let in.
+      expect(
+        named.isOriginAllowed({
+          host: "dev.example:8080",
+          origin: "http://dev.example:8080",
+        }),
+      ).toBe(true);
+      expect(
+        named.isOriginAllowed({
+          host: "attacker.example",
+          origin: "http://attacker.example",
+        }),
+      ).toBe(false);
     });
 
     it("takes only a scheme ending in `-extension` for a browser extension", async () => {
