@@ -214,12 +214,12 @@ describe("Open editor reached through a network address", () => {
     });
   });
 
-  after(() => {
-    launchEditorMock.restore();
-  });
-
   beforeEach(() => {
     launchEditor.mockClear();
+  });
+
+  after(() => {
+    launchEditorMock.restore();
   });
 
   for (const allowedOrigins of ["auto", []]) {
