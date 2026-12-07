@@ -1591,6 +1591,11 @@ declare class Server<
    */
   private static isWebTarget;
   /**
+   * @param {string} hostname a hostname, without brackets
+   * @returns {boolean} true when it names this machine: `localhost`, a name under it, or a loopback address
+   */
+  static #isLoopbackHostname(hostname: string): boolean;
+  /**
    * @param {Configuration<A, S> | undefined} options options
    * @param {(Compiler | MultiCompiler)=} compiler compiler, omitted when the server is used as a plugin via `apply()`
    */

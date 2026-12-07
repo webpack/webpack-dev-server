@@ -1,3 +1,4 @@
+import http from "node:http";
 import { describe, it } from "node:test";
 
 import webpack from "webpack";
@@ -137,7 +138,10 @@ describe("lazy compilation", () => {
     try {
       const options = transport({ client: "client.js" });
 
-      t.assert.strictEqual(options.server, server.server);
+      // Not the server itself, which the backend would answer on ahead of
+      // the `Host` and `Origin` checks, but one standing in for it.
+      t.assert.notStrictEqual(options.server, server.server);
+      t.assert.strictEqual(typeof options.server.listen, "function");
       t.assert.strictEqual(options.urlBase, `http://localhost:${port}`);
       t.assert.strictEqual(options.client, "client.js");
 
@@ -146,7 +150,7 @@ describe("lazy compilation", () => {
       const custom = transport({ client: "client.js", backend });
 
       t.assert.strictEqual(custom.backend, backend);
-      t.assert.strictEqual(custom.server, server.server);
+      t.assert.strictEqual(custom.server, options.server);
       t.assert.strictEqual(custom.urlBase, `http://localhost:${port}`);
 
       for (const own of [
@@ -184,16 +188,15 @@ describe("lazy compilation", () => {
 
     await server.start();
     const first = server.server;
+    const standIn = transport({ client: "client.js" }).server;
     await server.stop();
     await server.start();
 
     try {
       t.assert.strictEqual(taps, 1);
       t.assert.notStrictEqual(server.server, first);
-      t.assert.strictEqual(
-        transport({ client: "client.js" }).server,
-        server.server,
-      );
+      // The same stand-in, so open pages reconnect to the same urls.
+      t.assert.strictEqual(transport({ client: "client.js" }).server, standIn);
     } finally {
       await server.stop();
     }
@@ -228,5 +231,123 @@ describe("lazy compilation", () => {
     } finally {
       await server.stop();
     }
+  });
+
+  describe("on the dev server's own port", () => {
+    /**
+     * @param {string} target request path
+     * @param {Record<string, string>} headers request headers
+     * @returns {Promise<{ status: number, headers: import("node:http").IncomingHttpHeaders }>} the response head
+     */
+    const head = (target, headers) =>
+      new Promise((resolve, reject) => {
+        const req = http.get(
+          { host: "127.0.0.1", port, path: target, headers },
+          (res) => {
+            resolve({ status: res.statusCode, headers: res.headers });
+            req.destroy();
+          },
+        );
+
+        req.on("error", reject);
+        req.setTimeout(5000, () => req.destroy(new Error("timed out")));
+      });
+
+    it("lets only the pages that may use this server open the stream", async (t) => {
+      const compiler = webpack(lazyCompilationSingleEntryConfig);
+      const server = new Server({ port }, compiler);
+
+      await server.start();
+
+      try {
+        const main = await new Promise((resolve, reject) => {
+          http
+            .get(`http://localhost:${port}/main.js`, (res) => {
+              let body = "";
+
+              res.setEncoding("utf8");
+              res.on("data", (chunk) => {
+                body += chunk;
+              });
+              res.on("end", () => resolve(body));
+            })
+            .on("error", reject);
+        });
+        const [prefix] = /\/lazy-compilation-using-\d+-/.exec(
+          decodeURIComponent(main),
+        );
+        const own = `localhost:${port}`;
+
+        // Another site, whether by script, by `<img>` or by navigating.
+        for (const headers of [
+          { host: own, origin: "http://evil.example" },
+          {
+            host: own,
+            "sec-fetch-site": "cross-site",
+            "sec-fetch-mode": "no-cors",
+          },
+          {
+            host: own,
+            "sec-fetch-site": "cross-site",
+            "sec-fetch-mode": "navigate",
+          },
+          // A name rebound to this machine.
+          {
+            host: `evil.example:${port}`,
+            origin: `http://evil.example:${port}`,
+          },
+        ]) {
+          const response = await head(`${prefix}x`, headers);
+
+          t.assert.strictEqual(response.status, 403, JSON.stringify(headers));
+        }
+
+        // The page's own origin, and pages at other names of this machine,
+        // which the stream's `localhost` url is cross-origin to.
+        for (const origin of [
+          `http://localhost:${port}`,
+          `http://app.localhost:${port}`,
+          `http://127.0.0.2:${port}`,
+        ]) {
+          const response = await head(`${prefix}x`, { host: own, origin });
+
+          t.assert.strictEqual(response.status, 200, origin);
+          t.assert.match(
+            response.headers["content-type"],
+            /text\/event-stream/,
+          );
+          t.assert.strictEqual(
+            response.headers["access-control-allow-origin"],
+            origin,
+          );
+          t.assert.match(response.headers.vary, /Origin/);
+          t.assert.strictEqual(
+            response.headers["access-control-allow-methods"],
+            undefined,
+          );
+        }
+
+        // A same-origin stream sends no `Origin`.
+        const sameOrigin = await head(`${prefix}x`, {
+          host: own,
+          "sec-fetch-site": "same-origin",
+        });
+
+        t.assert.strictEqual(sameOrigin.status, 200);
+        t.assert.strictEqual(
+          sameOrigin.headers["access-control-allow-origin"],
+          undefined,
+        );
+
+        // A url no backend answers is left to the rest of the server.
+        const unknown = await head("/lazy-compilation-using-999-x", {
+          host: own,
+        });
+
+        t.assert.strictEqual(unknown.status, 404);
+      } finally {
+        await server.stop();
+      }
+    });
   });
 });
