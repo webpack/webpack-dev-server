@@ -87,7 +87,7 @@
     "selfsigned": "^5.5.0",
     "serve-index": "^1.9.2",
     "tinyglobby": "^0.2.17",
-    "webpack-dev-middleware": "^8.7.1",
+    "webpack-dev-middleware": "^8.7.3",
     "ws": "^8.23.1"
   },
   "devDependencies": {
