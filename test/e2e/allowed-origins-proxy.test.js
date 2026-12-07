@@ -53,6 +53,9 @@ describe("allowedOrigins as a list, behind a proxy", () => {
         port,
         allowedHosts: "all",
         allowedOrigins: [listedOrigin],
+        // `compression` hands headers given to `writeHead` over to
+        // `setHeader` first, which would hide how they are applied.
+        compress: false,
         proxy: [
           { context: ["/api"], target: `http://127.0.0.1:${backendPort}` },
         ],
@@ -64,6 +67,31 @@ describe("allowedOrigins as a list, behind a proxy", () => {
                 Vary: "Accept-Encoding",
                 "Access-Control-Allow-Credentials": "true",
               });
+              res.end("secret");
+            },
+          });
+
+          middlewares.push({
+            path: "/write-head-raw-refuses",
+            middleware: (req, res) => {
+              res.writeHead(200, [
+                "Vary",
+                "Accept-Encoding",
+                "Access-Control-Allow-Credentials",
+                "true",
+              ]);
+              res.end("secret");
+            },
+          });
+          middlewares.push({
+            path: "/write-head-raw",
+            middleware: (req, res) => {
+              res.writeHead(200, [
+                "Access-Control-Allow-Origin",
+                req.headers.origin,
+                "Access-Control-Allow-Credentials",
+                "true",
+              ]);
               res.end("secret");
             },
           });
@@ -83,7 +111,11 @@ describe("allowedOrigins as a list, behind a proxy", () => {
     });
   });
 
-  for (const path of ["/api/refuses", "/write-head"]) {
+  for (const path of [
+    "/api/refuses",
+    "/write-head",
+    "/write-head-raw-refuses",
+  ]) {
     it(`gives no credentials to an origin it allows without them (${path})`, async () => {
       const response = await request(serverOrigin)
         .get(path)
@@ -110,14 +142,16 @@ describe("allowedOrigins as a list, behind a proxy", () => {
     });
   }
 
-  it("leaves a target that names the origin itself to decide its credentials", async () => {
-    await request(serverOrigin)
-      .get("/api/grants")
-      .set("Origin", otherPortOrigin)
-      .expect("Access-Control-Allow-Origin", otherPortOrigin)
-      .expect("Access-Control-Allow-Credentials", "true")
-      .expect(200);
-  });
+  for (const path of ["/api/grants", "/write-head-raw"]) {
+    it(`leaves a handler that names the origin itself to decide its credentials (${path})`, async () => {
+      await request(serverOrigin)
+        .get(path)
+        .set("Origin", otherPortOrigin)
+        .expect("Access-Control-Allow-Origin", otherPortOrigin)
+        .expect("Access-Control-Allow-Credentials", "true")
+        .expect(200);
+    });
+  }
 
   for (const path of ["/main.js", "/api/refuses"]) {
     it(`varies an answer judged by Referer on what it was judged by (${path})`, async () => {
