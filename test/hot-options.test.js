@@ -334,6 +334,12 @@ describe("hot options", () => {
       expect(wsOptions({ ipc: "/tmp/wds.sock" }).host).toBe("127.0.0.1");
       // Unless `host` names where the injected client connects.
       expect(wsOptions({ ipc: "/tmp/wds.sock", host: "::1" }).host).toBe("::1");
+      // An alias is not resolved under `ipc`, so loopback.
+      for (const alias of ["local-ip", "local-ipv4", "local-ipv6"]) {
+        expect(wsOptions({ ipc: "/tmp/wds.sock", host: alias }).host).toBe(
+          "127.0.0.1",
+        );
+      }
       // Every interface, as asked.
       expect(wsOptions({ host: "0.0.0.0" }).host).toBeUndefined();
       expect(wsOptions({ host: "::" }).host).toBeUndefined();
