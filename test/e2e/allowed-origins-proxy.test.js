@@ -12,8 +12,10 @@ import portsMap from "../ports-map.js";
 const [port, backendPort, http2Port] = portsMap["allowed-origins-proxy"];
 const serverOrigin = `http://localhost:${port}`;
 const listedOrigin = "http://app.localhost:3000";
-// The page's own hostname on another port: allowed, without credentials.
-const otherPortOrigin = "http://localhost:3000";
+// The page's own origin, the host and port it reached the server by: allowed,
+// without credentials.
+const ownOrigin = serverOrigin;
+const ownHttp2Origin = `https://localhost:${http2Port}`;
 
 /**
  * @param {string | undefined} value a `Vary` header
@@ -121,8 +123,8 @@ describe("allowedOrigins as a list, behind a proxy", () => {
     it(`gives no credentials to an origin it allows without them (${path})`, async () => {
       const response = await request(serverOrigin)
         .get(path)
-        .set("Origin", otherPortOrigin)
-        .expect("Access-Control-Allow-Origin", otherPortOrigin)
+        .set("Origin", ownOrigin)
+        .expect("Access-Control-Allow-Origin", ownOrigin)
         .expect(200);
 
       expect(
@@ -148,8 +150,8 @@ describe("allowedOrigins as a list, behind a proxy", () => {
     it(`leaves a handler that names the origin itself to decide its credentials (${path})`, async () => {
       await request(serverOrigin)
         .get(path)
-        .set("Origin", otherPortOrigin)
-        .expect("Access-Control-Allow-Origin", otherPortOrigin)
+        .set("Origin", ownOrigin)
+        .expect("Access-Control-Allow-Origin", ownOrigin)
         .expect("Access-Control-Allow-Credentials", "true")
         .expect(200);
     });
@@ -223,7 +225,7 @@ describe("allowedOrigins as a list, over HTTP/2", () => {
       const headers = await new Promise((resolve, reject) => {
         const req = client.request({
           ":path": "/write-head-pairs",
-          origin: otherPortOrigin,
+          origin: ownHttp2Origin,
         });
 
         req.on("response", resolve);
@@ -233,7 +235,7 @@ describe("allowedOrigins as a list, over HTTP/2", () => {
       });
 
       expect(headers[":status"]).toBe(200);
-      expect(headers["access-control-allow-origin"]).toBe(otherPortOrigin);
+      expect(headers["access-control-allow-origin"]).toBe(ownHttp2Origin);
       expect(headers["access-control-allow-credentials"]).toBeUndefined();
       expect(varyNames(headers.vary)).toEqual(
         expect.arrayContaining(["accept-encoding", "origin"]),
