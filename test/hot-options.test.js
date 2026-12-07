@@ -332,6 +332,8 @@ describe("hot options", () => {
       expect(wsOptions({ host: "localhost" }).host).toBe("localhost");
       // An IPC socket is reached from this machine only.
       expect(wsOptions({ ipc: "/tmp/wds.sock" }).host).toBe("127.0.0.1");
+      // Unless `host` names where the injected client connects.
+      expect(wsOptions({ ipc: "/tmp/wds.sock", host: "::1" }).host).toBe("::1");
       // Every interface, as asked.
       expect(wsOptions({ host: "0.0.0.0" }).host).toBeUndefined();
       expect(wsOptions({ host: "::" }).host).toBeUndefined();
