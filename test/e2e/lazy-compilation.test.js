@@ -291,6 +291,8 @@ describe("lazy compilation", () => {
             "sec-fetch-site": "cross-site",
             "sec-fetch-mode": "navigate",
           },
+          // A url another site chose, though `Sec-Fetch-Site` says `none`.
+          { host: own, "sec-fetch-site": "none", "sec-fetch-mode": "navigate" },
           // A name rebound to this machine.
           {
             host: `evil.example:${port}`,

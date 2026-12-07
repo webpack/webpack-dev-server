@@ -49,6 +49,94 @@ describe("allowedOrigins", () => {
       ).toBe(true);
     });
 
+    it("compares the origin with a `Host` that `allowedHosts` lists", async () => {
+      const server = await createServer({ allowedHosts: ["myapp.test"] });
+
+      // A page on an IP literal, `localhost` or a name under it, reaching
+      // this server through the listed name.
+      for (const origin of [
+        "http://203.0.113.7",
+        "http://10.9.8.7:3000",
+        "http://localhost:3000",
+        "http://evil.localhost",
+      ]) {
+        expect(
+          server.isOriginAllowed({ host: "myapp.test:8080", origin }),
+        ).toBe(false);
+      }
+
+      expect(
+        server.isOriginAllowed({
+          host: "myapp.test:8080",
+          origin: "http://myapp.test:8080",
+        }),
+      ).toBe(true);
+    });
+
+    it("takes `client.webSocketURL.hostname` for a `Host`, not for an origin to trust", async () => {
+      const server = await createServer({
+        client: { webSocketURL: "ws://localhost:8080/ws" },
+      });
+
+      expect(server.isValidHost({ host: "localhost:8080" }, "host")).toBe(true);
+      expect(
+        server.isOriginAllowed({ ...host, origin: "http://10.9.8.7" }),
+      ).toBe(false);
+      // The early exit of the cross-origin check: not opened to other sites.
+      expect(server.isValidHost(host, "host", false)).toBe(false);
+
+      const named = await createServer({
+        client: { webSocketURL: "ws://dev.example:8080/ws" },
+      });
+
+      expect(named.isValidHost({ host: "dev.example:8080" }, "host")).toBe(
+        true,
+      );
+      expect(
+        named.isValidHost({ host: "dev.example:8080" }, "host", false),
+      ).toBe(false);
+      expect(
+        named.isOriginAllowed({
+          host: "dev.example:8080",
+          origin: "http://attacker.example",
+        }),
+      ).toBe(false);
+      // Its own page, browsed under that name, is still let in.
+      expect(
+        named.isOriginAllowed({
+          host: "dev.example:8080",
+          origin: "http://dev.example:8080",
+        }),
+      ).toBe(true);
+      expect(
+        named.isOriginAllowed({
+          host: "attacker.example",
+          origin: "http://attacker.example",
+        }),
+      ).toBe(false);
+    });
+
+    it("takes only a scheme ending in `-extension` for a browser extension", async () => {
+      const server = await createServer({ host: "127.0.0.1" });
+
+      for (const origin of [
+        "chrome-extension://abcdef",
+        "moz-extension://abcdef",
+        "safari-web-extension://abcdef",
+        "file:///index.html",
+      ]) {
+        expect(server.isOriginAllowed({ ...host, origin })).toBe(true);
+      }
+
+      for (const origin of [
+        "http://evil-extension:8000",
+        "https://evil-extension:8443",
+        "http://a.b-extension:80",
+      ]) {
+        expect(server.isOriginAllowed({ ...host, origin })).toBe(false);
+      }
+    });
+
     it("still allows the origins `allowedHosts` lists", async () => {
       const server = await createServer({ allowedHosts: [".example.com"] });
 
@@ -166,6 +254,27 @@ describe("allowedOrigins", () => {
           "x-forwarded-host": "evil.example.com",
         }),
       ).toBe(false);
+    });
+  });
+
+  describe("an extension-like hostname", () => {
+    it("is not taken for a browser extension with a list either", async () => {
+      const server = await createServer({
+        allowedOrigins: ["http://app.example"],
+      });
+
+      expect(
+        server.isOriginAllowed({
+          ...host,
+          origin: "http://evil-extension:8000",
+        }),
+      ).toBe(false);
+      expect(
+        server.isOriginAllowed({
+          ...host,
+          origin: "chrome-extension://abcdef",
+        }),
+      ).toBe(true);
     });
   });
 

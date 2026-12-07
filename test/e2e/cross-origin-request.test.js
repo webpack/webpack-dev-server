@@ -417,6 +417,20 @@ describe("cross-site request forgery on state-changing endpoints", () => {
     });
   }
 
+  /**
+   * Count the rebuilds the server is asked for.
+   * @returns {{ count: number }} the count, kept up to date
+   */
+  function countInvalidations() {
+    const counter = { count: 0 };
+
+    server.invalidate = () => {
+      counter.count += 1;
+    };
+
+    return counter;
+  }
+
   for (const endpoint of [
     "/webpack-dev-server/invalidate",
     "/webpack-dev-server/open-editor",
@@ -439,12 +453,56 @@ describe("cross-site request forgery on state-changing endpoints", () => {
       expect(res.status).toBe(200);
     });
 
-    it(`should allow user-initiated navigations to ${endpoint}`, async () => {
-      const res = await request(endpoint, { "sec-fetch-site": "none" });
+    it(`should not take Sec-Fetch-Site: none for same-origin on ${endpoint}`, async () => {
+      // Also sent on a prefetch, a certificate's issuer url, or a navigation
+      // another site redirected, so another site can choose the url.
+      const invalidated = countInvalidations();
 
-      expect(res.status).toBe(200);
+      for (const headers of [
+        { "sec-fetch-site": "none" },
+        { "sec-fetch-site": "none", "sec-fetch-mode": "no-cors" },
+        {
+          "sec-fetch-site": "none",
+          "sec-fetch-mode": "navigate",
+          "sec-purpose": "prefetch",
+        },
+      ]) {
+        const res = await request(endpoint, headers);
+
+        if (
+          endpoint === "/webpack-dev-server/invalidate" &&
+          headers["sec-fetch-mode"] === "navigate"
+        ) {
+          // An address-bar visit, as documented: a button, not a rebuild.
+          expect(res.status).toBe(200);
+          expect(res.body).toContain("<button>Recompile</button>");
+        } else {
+          expect(res.status).toBe(403);
+        }
+      }
+
+      expect(invalidated.count).toBe(0);
     });
   }
+
+  it("should recompile when the confirmation page's button is pressed", async () => {
+    const invalidated = countInvalidations();
+    const page = await request("/webpack-dev-server/invalidate", {
+      "sec-fetch-site": "none",
+      "sec-fetch-mode": "navigate",
+    });
+
+    expect(page.body).toContain('<form method="get">');
+
+    // The form submits to the same url, from this server's own page.
+    const res = await request("/webpack-dev-server/invalidate", {
+      "sec-fetch-site": "same-origin",
+      "sec-fetch-mode": "navigate",
+    });
+
+    expect(res.status).toBe(200);
+    expect(invalidated.count).toBe(1);
+  });
 
   it("should block requests with a cross-origin Origin and no Sec-Fetch metadata", async () => {
     const res = await request("/webpack-dev-server/invalidate", {
