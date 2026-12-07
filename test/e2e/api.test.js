@@ -6,6 +6,7 @@ import { fn, spyOn } from "jest-mock";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import config from "../fixtures/client-config/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser, { runPage } from "../helpers/run-browser.js";
 import sessionSubscribe from "../helpers/session-subscribe.js";
 import portsMap from "../ports-map.js";
@@ -68,7 +69,7 @@ describe("API", () => {
 
       t.assert.snapshot(response.status());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -122,7 +123,7 @@ describe("API", () => {
           waitUntil: "networkidle0",
         });
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       } finally {
         await browser.close();
@@ -158,7 +159,7 @@ describe("API", () => {
           waitUntil: "networkidle0",
         });
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       } finally {
         await browser.close();
@@ -264,7 +265,7 @@ describe("API", () => {
           waitUntil: "networkidle0",
         });
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       } finally {
         await browser.close();
@@ -382,7 +383,7 @@ describe("API", () => {
       expect(callback).toHaveBeenCalledTimes(1);
       t.assert.snapshot(response.status());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
       t.assert.snapshot(pageErrors);
     });
 
@@ -398,7 +399,7 @@ describe("API", () => {
       expect(callback).toHaveBeenCalledTimes(1);
       t.assert.snapshot(response.status());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -408,26 +409,20 @@ describe("API", () => {
     let dummyServers = [];
     let devServerPort;
 
-    afterEach(() => {
+    afterEach(async () => {
       delete process.env.WEBPACK_DEV_SERVER_BASE_PORT;
       delete process.env.WEBPACK_DEV_SERVER_PORT_RETRY;
 
-      return dummyServers
-        .reduce(
-          (p, server) =>
-            p.then(
-              () =>
-                new Promise((resolve) => {
-                  server.stopCallback(() => {
-                    resolve();
-                  });
-                }),
-            ),
-          Promise.resolve(),
-        )
-        .then(() => {
-          dummyServers = [];
+      // One after another, as each stops.
+      for (const server of dummyServers) {
+        await new Promise((resolve) => {
+          server.stopCallback(() => {
+            resolve();
+          });
         });
+      }
+
+      dummyServers = [];
     });
 
     function createDummyServers(n) {
@@ -519,7 +514,7 @@ describe("API", () => {
 
           t.assert.snapshot(response.status());
 
-          t.assert.snapshot(consoleMessages.map((message) => message.text()));
+          t.assert.snapshot(await consoleTexts(consoleMessages));
 
           t.assert.snapshot(pageErrors);
         } catch (error) {
@@ -529,12 +524,12 @@ describe("API", () => {
             const retryKey = `retry_${expect.getState().currentTestName}`;
 
             // Get current retry count or initialize to 0
-            global[retryKey] ||= 0;
-            global[retryKey] += 1;
+            globalThis[retryKey] ||= 0;
+            globalThis[retryKey] += 1;
 
-            if (global[retryKey] < maxRetries) {
+            if (globalThis[retryKey] < maxRetries) {
               console.warn(
-                `EACCES error encountered (attempt ${global[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
+                `EACCES error encountered (attempt ${globalThis[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
               );
               // Re-run the current test
               return it.currentTest.fn();
@@ -593,7 +588,7 @@ describe("API", () => {
 
           t.assert.snapshot(response.status());
 
-          t.assert.snapshot(consoleMessages.map((message) => message.text()));
+          t.assert.snapshot(await consoleTexts(consoleMessages));
 
           t.assert.snapshot(pageErrors);
         } catch (error) {
@@ -603,12 +598,12 @@ describe("API", () => {
             const retryKey = `retry_${expect.getState().currentTestName}`;
 
             // Get current retry count or initialize to 0
-            global[retryKey] ||= 0;
-            global[retryKey] += 1;
+            globalThis[retryKey] ||= 0;
+            globalThis[retryKey] += 1;
 
-            if (global[retryKey] < maxRetries) {
+            if (globalThis[retryKey] < maxRetries) {
               console.warn(
-                `EACCES error encountered (attempt ${global[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
+                `EACCES error encountered (attempt ${globalThis[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
               );
               // Re-run the current test
               return it.currentTest.fn();
@@ -667,7 +662,7 @@ describe("API", () => {
 
           t.assert.snapshot(response.status());
 
-          t.assert.snapshot(consoleMessages.map((message) => message.text()));
+          t.assert.snapshot(await consoleTexts(consoleMessages));
 
           t.assert.snapshot(pageErrors);
         } catch (error) {
@@ -677,12 +672,12 @@ describe("API", () => {
             const retryKey = `retry_${expect.getState().currentTestName}`;
 
             // Get current retry count or initialize to 0
-            global[retryKey] ||= 0;
-            global[retryKey] += 1;
+            globalThis[retryKey] ||= 0;
+            globalThis[retryKey] += 1;
 
-            if (global[retryKey] < maxRetries) {
+            if (globalThis[retryKey] < maxRetries) {
               console.warn(
-                `EACCES error encountered (attempt ${global[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
+                `EACCES error encountered (attempt ${globalThis[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
               );
               // Re-run the current test
               return it.currentTest.fn();
@@ -742,7 +737,7 @@ describe("API", () => {
 
           t.assert.snapshot(response.status());
 
-          t.assert.snapshot(consoleMessages.map((message) => message.text()));
+          t.assert.snapshot(await consoleTexts(consoleMessages));
 
           t.assert.snapshot(pageErrors);
         } catch (error) {
@@ -752,12 +747,12 @@ describe("API", () => {
             const retryKey = `retry_${expect.getState().currentTestName}`;
 
             // Get current retry count or initialize to 0
-            global[retryKey] ||= 0;
-            global[retryKey] += 1;
+            globalThis[retryKey] ||= 0;
+            globalThis[retryKey] += 1;
 
-            if (global[retryKey] < maxRetries) {
+            if (globalThis[retryKey] < maxRetries) {
               console.warn(
-                `EACCES error encountered (attempt ${global[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
+                `EACCES error encountered (attempt ${globalThis[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
               );
               // Re-run the current test
               return it.currentTest.fn();
@@ -792,7 +787,7 @@ describe("API", () => {
 
       const freePort = await Server.getFreePort();
       // to use the last port in the busyPorts array
-      const lastBusyPort = busyPorts[busyPorts.length - 1];
+      const lastBusyPort = busyPorts.at(-1);
       expect(freePort).toBeGreaterThan(lastBusyPort);
 
       const { page, browser } = await runBrowser();
@@ -819,7 +814,7 @@ describe("API", () => {
 
           t.assert.snapshot(response.status());
 
-          t.assert.snapshot(consoleMessages.map((message) => message.text()));
+          t.assert.snapshot(await consoleTexts(consoleMessages));
 
           t.assert.snapshot(pageErrors);
         } catch (error) {
@@ -829,12 +824,12 @@ describe("API", () => {
             const retryKey = `retry_${expect.getState().currentTestName}`;
 
             // Get current retry count or initialize to 0
-            global[retryKey] ||= 0;
-            global[retryKey] += 1;
+            globalThis[retryKey] ||= 0;
+            globalThis[retryKey] += 1;
 
-            if (global[retryKey] < maxRetries) {
+            if (globalThis[retryKey] < maxRetries) {
               console.warn(
-                `EACCES error encountered (attempt ${global[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
+                `EACCES error encountered (attempt ${globalThis[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
               );
               // Re-run the current test
               return it.currentTest.fn();
@@ -849,12 +844,12 @@ describe("API", () => {
           const retryKey = `retry_${expect.getState().currentTestName}`;
 
           // Get current retry count or initialize to 0
-          global[retryKey] ||= 0;
-          global[retryKey] += 1;
+          globalThis[retryKey] ||= 0;
+          globalThis[retryKey] += 1;
 
-          if (global[retryKey] < maxRetries) {
+          if (globalThis[retryKey] < maxRetries) {
             console.warn(
-              `EACCES error encountered (attempt ${global[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
+              `EACCES error encountered (attempt ${globalThis[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
             );
             // Re-run the current test
             return it.currentTest.fn();
@@ -1000,12 +995,12 @@ describe("API", () => {
             const retryKey = `retry_${expect.getState().currentTestName}`;
 
             // Get current retry count or initialize to 0
-            global[retryKey] ||= 0;
-            global[retryKey] += 1;
+            globalThis[retryKey] ||= 0;
+            globalThis[retryKey] += 1;
 
-            if (global[retryKey] < maxRetries) {
+            if (globalThis[retryKey] < maxRetries) {
               console.warn(
-                `EACCES error encountered (attempt ${global[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
+                `EACCES error encountered (attempt ${globalThis[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
               );
               // Re-run the current test
               return it.currentTest.fn();
@@ -1020,12 +1015,12 @@ describe("API", () => {
           const retryKey = `retry_${expect.getState().currentTestName}`;
 
           // Get current retry count or initialize to 0
-          global[retryKey] ||= 0;
-          global[retryKey] += 1;
+          globalThis[retryKey] ||= 0;
+          globalThis[retryKey] += 1;
 
-          if (global[retryKey] < maxRetries) {
+          if (globalThis[retryKey] < maxRetries) {
             console.warn(
-              `EACCES error encountered (attempt ${global[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
+              `EACCES error encountered (attempt ${globalThis[retryKey]}/${maxRetries}): ${error.message}. Retrying...`,
             );
             // Re-run the current test
             return it.currentTest.fn();

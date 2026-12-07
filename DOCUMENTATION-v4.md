@@ -165,7 +165,11 @@ npx webpack serve --allowed-hosts auto
 
 `boolean = false` `object`
 
+<!-- eslint-disable unicorn/prefer-https -- zeroconf.org is not known to serve HTTPS -->
+
 This option broadcasts the server via [ZeroConf](http://www.zeroconf.org/) networking on start.
+
+<!-- eslint-enable unicorn/prefer-https -->
 
 **webpack.config.js**
 
@@ -1778,7 +1782,7 @@ module.exports = {
 
 `object`
 
-It is possible to configure advanced options for serving static files from [`static.directory`](#directory). See the [Express documentation](http://expressjs.com/en/4x/api.html#express.static) for the possible options.
+It is possible to configure advanced options for serving static files from [`static.directory`](#directory). See the [Express documentation](https://expressjs.com/en/4x/api.html#express.static) for the possible options.
 
 **webpack.config.js**
 

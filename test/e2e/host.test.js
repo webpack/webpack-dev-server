@@ -4,6 +4,7 @@ import { expect } from "expect";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import config from "../fixtures/client-config/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser from "../helpers/run-browser.js";
 import portsMap from "../ports-map.js";
 
@@ -18,9 +19,7 @@ function getRequestHostname(host) {
     return ipv6 ? "[::1]" : ipv4 || "localhost";
   } else if (host === "0.0.0.0") {
     return "127.0.0.1";
-  } else if (host === "::") {
-    return "[::1]";
-  } else if (host === "::1") {
+  } else if (host === "::" || host === "::1") {
     return "[::1]";
   } else if (host === "local-ip") {
     return ipv4 || ipv6 || "127.0.0.1";
@@ -155,7 +154,7 @@ describe("host", () => {
           waitUntil: "networkidle0",
         });
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
 
         t.assert.snapshot(pageErrors);
       } finally {
@@ -215,7 +214,7 @@ describe("host", () => {
           waitUntil: "networkidle0",
         });
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
 
         t.assert.snapshot(pageErrors);
       } finally {
@@ -281,7 +280,7 @@ describe("host", () => {
           waitUntil: "networkidle0",
         });
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
 
         t.assert.snapshot(pageErrors);
       } finally {
@@ -293,14 +292,5 @@ describe("host", () => {
     });
   }
 
-  // TODO need test on error
-  // it(`should throw an error on invalid host`, async () => {
-  //   const compiler = webpack(config);
-  //   const server = new Server({ port, host: "unknown.unknown" }, compiler);
-  //   const runDevServer = async () => {
-  //     await server.start();
-  //   };
-  //
-  //   return expect(runDevServer()).toBeDefined();
-  // });
+  it.todo("should throw an error on an invalid host");
 });

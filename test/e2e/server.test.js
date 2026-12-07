@@ -10,6 +10,7 @@ import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import config from "../fixtures/static-config/webpack.config.js";
 import { skipTestOnWindows } from "../helpers/conditional-test.js";
+import consoleTexts from "../helpers/console-texts.js";
 import customHTTP from "../helpers/custom-http.js";
 import normalizeOptions from "../helpers/normalize-options.js";
 import runBrowser from "../helpers/run-browser.js";
@@ -89,7 +90,7 @@ describe("server option", () => {
 
         t.assert.snapshot(await response.text());
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
 
         t.assert.snapshot(pageErrors);
       });
@@ -147,7 +148,7 @@ describe("server option", () => {
 
         t.assert.snapshot(await response.text());
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
 
         t.assert.snapshot(pageErrors);
       });
@@ -205,7 +206,7 @@ describe("server option", () => {
 
         t.assert.snapshot(await response.text());
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
 
         t.assert.snapshot(pageErrors);
       });
@@ -287,7 +288,7 @@ describe("server option", () => {
         t.assert.snapshot(normalizeOptions(createServerSpy.mock.calls[0][0]));
         t.assert.snapshot(response.status());
         t.assert.snapshot(await response.text());
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       });
     });
@@ -374,7 +375,7 @@ describe("server option", () => {
         t.assert.snapshot(normalizeOptions(createServerSpy.mock.calls[0][0]));
         t.assert.snapshot(response.status());
         t.assert.snapshot(await response.text());
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       });
     });
@@ -459,7 +460,7 @@ describe("server option", () => {
         t.assert.snapshot(normalizeOptions(createServerSpy.mock.calls[0][0]));
         t.assert.snapshot(response.status());
         t.assert.snapshot(await response.text());
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       });
     });
@@ -553,7 +554,7 @@ describe("server option", () => {
         t.assert.snapshot(normalizeOptions(createServerSpy.mock.calls[0][0]));
         t.assert.snapshot(response.status());
         t.assert.snapshot(await response.text());
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       });
     });
@@ -624,7 +625,7 @@ describe("server option", () => {
         t.assert.snapshot(normalizeOptions(createServerSpy.mock.calls[0][0]));
         t.assert.snapshot(response.status());
         t.assert.snapshot(await response.text());
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       });
     });
@@ -695,7 +696,7 @@ describe("server option", () => {
         t.assert.snapshot(normalizeOptions(createServerSpy.mock.calls[0][0]));
         t.assert.snapshot(response.status());
         t.assert.snapshot(await response.text());
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       });
     });
@@ -859,7 +860,7 @@ describe("server option", () => {
         t.assert.snapshot(normalizeOptions(createServerSpy.mock.calls[0][0]));
         t.assert.snapshot(response.status());
         t.assert.snapshot(await response.text());
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       });
     });
@@ -951,7 +952,7 @@ describe("server option", () => {
         t.assert.snapshot(normalizeOptions(createServerSpy.mock.calls[0][0]));
         t.assert.snapshot(response.status());
         t.assert.snapshot(await response.text());
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       });
     });
@@ -1031,7 +1032,7 @@ describe("server option", () => {
         t.assert.snapshot(normalizeOptions(createServerSpy.mock.calls[0][0]));
         t.assert.snapshot(response.status());
         t.assert.snapshot(await response.text());
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       });
     });
@@ -1086,7 +1087,7 @@ describe("server option", () => {
         await server.stop();
       });
 
-      it("should pass options to the 'https.createServer' method", async (t) => {
+      it("should pass options to the 'https.createServer' method", (t) => {
         t.assert.snapshot(normalizeOptions(createServerSpy.mock.calls[0][0]));
       });
 
@@ -1165,7 +1166,7 @@ describe("server option", () => {
         t.assert.snapshot(normalizeOptions(createServerSpy.mock.calls[0][0]));
         t.assert.snapshot(response.status());
         t.assert.snapshot(await response.text());
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       });
     });

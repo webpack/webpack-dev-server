@@ -10,13 +10,7 @@ import portsMap from "../ports-map.js";
 const port = portsMap["options-request-response"];
 
 const createWaiting = () => {
-  let resolve;
-  let reject;
-
-  const waiting = new Promise((resolve$, reject$) => {
-    resolve = resolve$;
-    reject = reject$;
-  });
+  const { promise: waiting, resolve, reject } = Promise.withResolvers();
 
   return {
     resolve,

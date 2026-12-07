@@ -22,6 +22,7 @@ describe("colors", () => {
       "--port",
       port,
       "--color",
+      "--config",
       colorsDefaultStats,
     ]);
 

@@ -6,6 +6,7 @@ import { spyOn } from "jest-mock";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import config from "../fixtures/static-config/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser from "../helpers/run-browser.js";
 import portsMap from "../ports-map.js";
 
@@ -75,7 +76,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -100,7 +101,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -163,7 +164,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -188,7 +189,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -251,7 +252,7 @@ describe("static.publicPath option", () => {
 
       expect(await response.text()).toContain("other.txt");
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -276,7 +277,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -339,7 +340,7 @@ describe("static.publicPath option", () => {
 
       expect(await response.text()).toContain("other.txt");
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -364,7 +365,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -431,7 +432,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -456,7 +457,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -521,7 +522,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -582,7 +583,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(response.headers()["content-type"]);
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -641,7 +642,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(response.status());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -669,7 +670,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(response.status());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -697,7 +698,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(response.status());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -725,7 +726,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(response.status());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -753,7 +754,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(response.status());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -781,7 +782,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(response.status());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -850,7 +851,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -875,7 +876,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -900,7 +901,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -969,7 +970,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -994,7 +995,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -1019,7 +1020,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -1044,7 +1045,7 @@ describe("static.publicPath option", () => {
 
       t.assert.snapshot(await response.text());
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });

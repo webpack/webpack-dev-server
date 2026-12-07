@@ -318,7 +318,7 @@ describe("basic", () => {
       expect(stdout).toContain("client/index.js");
     });
 
-    it.skip("should use different random port when multiple instances are started on different processes", async () => {
+    it.skip("should use different random port when multiple instances are started on different processes", () => {
       const cliPath = path.resolve(
         __dirname,
         "../../bin/webpack-dev-server.js",

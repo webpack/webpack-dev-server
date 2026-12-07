@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import config from "../fixtures/simple-config-other/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser from "../helpers/run-browser.js";
 import portsMap from "../ports-map.js";
 
@@ -52,7 +53,7 @@ describe("compress option", () => {
 
       t.assert.snapshot(response.headers()["content-encoding"]);
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -107,7 +108,7 @@ describe("compress option", () => {
 
       t.assert.snapshot(response.headers()["content-encoding"]);
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -162,7 +163,7 @@ describe("compress option", () => {
 
       t.assert.snapshot(response.headers()["content-encoding"]);
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });

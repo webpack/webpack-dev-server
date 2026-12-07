@@ -10,6 +10,7 @@ import Server from "../../lib/Server.js";
 import config from "../fixtures/client-config/webpack.config.js";
 import multiCompilerConfig from "../fixtures/multi-compiler-one-configuration/webpack.config.js";
 import reloadConfig from "../fixtures/reload-config/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import HTMLGeneratorPlugin from "../helpers/html-generator-plugin.js";
 import runBrowser from "../helpers/run-browser.js";
 import portsMap from "../ports-map.js";
@@ -354,9 +355,10 @@ describe("hot and live reload", () => {
         });
 
         ws.on("close", () => {
-          if (opened && received && !errored) {
-            resolve();
-          } else if (!webSocketServerLaunched && errored) {
+          if (
+            (opened && received && !errored) ||
+            (!webSocketServerLaunched && errored)
+          ) {
             resolve();
           }
         });
@@ -418,7 +420,7 @@ describe("hot and live reload", () => {
           ? testDevServerOptions.liveReload
           : true;
 
-      if (webSocketServerLaunched === false) {
+      if (!webSocketServerLaunched) {
         waitHot = false;
         waitLiveReload = false;
       }
@@ -561,7 +563,7 @@ describe("simple hot config HMR plugin", () => {
 
     t.assert.snapshot(response.status());
 
-    t.assert.snapshot(consoleMessages.map((message) => message.text()));
+    t.assert.snapshot(await consoleTexts(consoleMessages));
 
     t.assert.snapshot(pageErrors);
   });
@@ -626,7 +628,7 @@ describe("simple hot config HMR plugin with already added HMR plugin", () => {
 
     t.assert.snapshot(response.status());
 
-    t.assert.snapshot(consoleMessages.map((message) => message.text()));
+    t.assert.snapshot(await consoleTexts(consoleMessages));
 
     t.assert.snapshot(pageErrors);
   });
@@ -752,7 +754,7 @@ describe("multi compiler hot config HMR plugin", () => {
 
     t.assert.snapshot(response.status());
 
-    t.assert.snapshot(consoleMessages.map((message) => message.text()));
+    t.assert.snapshot(await consoleTexts(consoleMessages));
 
     t.assert.snapshot(pageErrors);
   });
@@ -813,7 +815,7 @@ describe("hot disabled HMR plugin", () => {
 
     t.assert.snapshot(response.status());
 
-    t.assert.snapshot(consoleMessages.map((message) => message.text()));
+    t.assert.snapshot(await consoleTexts(consoleMessages));
 
     t.assert.snapshot(pageErrors);
   });

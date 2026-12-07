@@ -203,8 +203,8 @@ describe("allowedOrigins as a list", () => {
             // A plain `<script>`, without `crossorigin`: allowed by the
             // page's `Referer`, as a backend's template would load it.
             script.src = src;
-            script.onload = () => resolve("loaded");
-            script.onerror = () => resolve("blocked");
+            script.addEventListener("load", () => resolve("loaded"));
+            script.addEventListener("error", () => resolve("blocked"));
             document.head.append(script);
           }),
         url,

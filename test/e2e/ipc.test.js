@@ -4,11 +4,11 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { expect } from "expect";
-// eslint-disable-next-line import/no-unresolved
 import * as httpProxy from "httpxy";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import config from "../fixtures/client-config/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser from "../helpers/run-browser.js";
 import sessionSubscribe from "../helpers/session-subscribe.js";
 import portsMap from "../ports-map.js";
@@ -111,7 +111,7 @@ describe("web socket server URL", () => {
         expect(webSocketRequest.url).toContain(
           `${websocketURLProtocol}://${devServerHost}:${proxyPort}/ws`,
         );
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       } finally {
         await browser.close();
@@ -217,7 +217,7 @@ describe("web socket server URL", () => {
         expect(webSocketRequest.url).toContain(
           `${websocketURLProtocol}://${devServerHost}:${proxyPort}/ws`,
         );
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       } finally {
         await browser.close();
@@ -341,7 +341,7 @@ describe("web socket server URL", () => {
         expect(webSocketRequest.url).toContain(
           `${websocketURLProtocol}://${devServerHost}:${proxyPort}/ws`,
         );
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       } finally {
         proxy.close();

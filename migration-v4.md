@@ -2,13 +2,13 @@
 
 This document serves as a migration guide for `webpack-dev-server@4.0.0`.
 
-### Before updating
+## Before updating
 
 - `webpack-dev-server` v3 and `webpack-dev-server` v4 automatically apply `HotModuleReplacementPlugin` plugin when you set `hot: true`, so please check you don't have `HotModuleReplacementPlugin` in your `plugins` if you have `hot: true`/`hot: "only"`
 - `webpack-dev-server` v3 and `webpack-dev-server` v4 automatically inject `webpack/hot/dev-server` in your `entry` option when you set `hot: true` (except when you use `injectHot` for webpack-dev-server v3), please check you don't have `webpack/hot/dev-server` in your `entry` option
 - `webpack-dev-server` v3 and `webpack-dev-server` v4 automatically inject `webpack-dev-server/client/index.js` in your `entry` option (except when you use `injectClient` for webpack-dev-server v3), please check you don't have `webpack-dev-server/client/index.js` in your `entry` option
 
-### ⚠ BREAKING CHANGES
+## ⚠ BREAKING CHANGES
 
 - Minimum supported `Node.js` version is `12.13.0`.
 - Minimum supported `webpack` version is `4.37.0` (**but we recommend using `webpack >= v5.0.0`**).
@@ -469,7 +469,7 @@ module.exports = {
 };
 ```
 
-- (`webpack-dev-middleware`)[https://github.com/webpack/webpack-dev-middleware] was update to v5.
+- [`webpack-dev-middleware`](https://github.com/webpack/webpack-dev-middleware) was updated to v5.
 - All options can be set via CLI, don't forget if you need to override option from configuration(s) you should use `reset` flag, i.e. `--static-reset --static my-directory`
 - Many CLI options were renamed in favor of the above change, please use `webpack serve --help` to get a list of them.
 - The `stdin` option was removed in favor of `--watch-options-stdin`.
@@ -551,7 +551,7 @@ module.exports = {
   console.log("Running");
   ```
 
-### Deprecations
+## Deprecations
 
 - `constructor` arguments were changed, the first argument is dev server options, the second is compiler
 
@@ -647,7 +647,7 @@ module.exports = {
   });
   ```
 
-### Features
+## Features
 
 - Added the `setupExitSignals` option, it takes a boolean and if `true` (default on CLI), the server will close and exit the process on `SIGINT` and `SIGTERM`.
 - Print a warning if the `host`/`port` option and the `host`/`port` argument passed to `server.listen()` are different.
@@ -663,7 +663,7 @@ module.exports = {
 - Added `startCallback` and `stopCallback` methods to API
 - Migrate on built-in `webpack` logger.
 
-### Bug Fixes
+## Bug Fixes
 
 - Compatibility with the `target` option (you can use `target: ['web', 'es5']`).
 - `publicPath: auto` is now working out of box.
@@ -680,7 +680,7 @@ module.exports = {
 
 There are a lot of other bug fixes.
 
-### Notes
+## Notes
 
 - Compatibility with `IE11`/`IE10`/`IE9`:
   - For `IE11`/`IE10` you need polyfill `fetch()` and `Promise`, example:

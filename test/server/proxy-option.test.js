@@ -473,7 +473,7 @@ describe("proxy option", () => {
       expect(response.text).toContain("from proxy2");
     });
 
-    it("should not exist multiple close events registered", async () => {
+    it("should not exist multiple close events registered", () => {
       expect(maxServerListeners).toBeLessThanOrEqual(1);
     });
   });

@@ -14,6 +14,7 @@ import config from "../fixtures/client-config/webpack.config.js";
 import multiCompilerConfig from "../fixtures/multi-compiler-two-configurations/webpack.config.js";
 import reloadConfig from "../fixtures/reload-config-3/webpack.config.js";
 import compile from "../helpers/compile.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser from "../helpers/run-browser.js";
 import portsMap from "../ports-map.js";
 
@@ -77,7 +78,7 @@ describe("API (plugin)", () => {
       waitUntil: "networkidle0",
     });
 
-    t.assert.snapshot(consoleMessages.map((message) => message.text()));
+    t.assert.snapshot(await consoleTexts(consoleMessages));
     t.assert.snapshot(pageErrors);
 
     await browser.close();
@@ -562,7 +563,7 @@ describe("API (plugin)", () => {
           waitUntil: "networkidle0",
         });
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       } finally {
         await browser.close();
@@ -673,7 +674,7 @@ describe("API (plugin)", () => {
         );
 
         expect(response.status()).toBe(200);
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
         t.assert.snapshot(pageErrors);
       } finally {
         await browser.close();

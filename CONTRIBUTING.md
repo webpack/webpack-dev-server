@@ -54,7 +54,7 @@ We don't use the scope. The template of a commit would look like this:
 Each commit message consists of a **header**, a **body** and a **footer**. The header has a special
 format that includes a **type** and a **subject**:
 
-```
+```text
 <type>: <subject>
 <BLANK LINE>
 <body>
@@ -86,13 +86,13 @@ For more information about what each part of the template means, head up to the 
 
 ### Example commit message
 
-```
+```text
 feat: improve output for IPv4 and IPv6
 ```
 
 Mention breaking changes explicitly:
 
-```
+```text
 refactor: remove stdin option
 
 BREAKING CHANGE: stdin option was removed

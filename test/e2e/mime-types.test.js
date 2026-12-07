@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import config from "../fixtures/mime-types-config/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser from "../helpers/run-browser.js";
 import portsMap from "../ports-map.js";
 
@@ -62,7 +63,7 @@ describe("mimeTypes option", () => {
 
       t.assert.snapshot(response.headers()["content-type"]);
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });
@@ -121,7 +122,7 @@ describe("mimeTypes option", () => {
 
       t.assert.snapshot(response.headers()["content-type"]);
 
-      t.assert.snapshot(consoleMessages.map((message) => message.text()));
+      t.assert.snapshot(await consoleTexts(consoleMessages));
 
       t.assert.snapshot(pageErrors);
     });

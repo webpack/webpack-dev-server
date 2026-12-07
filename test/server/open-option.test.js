@@ -25,7 +25,7 @@ describe('"open" option', () => {
     open = (await import("open")).default;
   });
 
-  afterEach(async () => {
+  afterEach(() => {
     open.mockClear();
     openMock.restore();
   });

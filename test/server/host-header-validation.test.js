@@ -142,12 +142,12 @@ describe("Open editor URL handling", () => {
     });
   });
 
-  after(() => {
-    launchEditorMock.restore();
-  });
-
   beforeEach(() => {
     launchEditor.mockClear();
+  });
+
+  after(() => {
+    launchEditorMock.restore();
   });
 
   for (const allowedHosts of allowedHostsOptions) {

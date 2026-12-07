@@ -10,6 +10,7 @@ import "../helpers/jsdom-setup.js";
 
 import workerConfig from "../fixtures/worker-config/webpack.config.js";
 import workerConfigDevServerFalse from "../fixtures/worker-config-dev-server-false/webpack.config.js";
+import consoleTexts from "../helpers/console-texts.js";
 import runBrowser from "../helpers/run-browser.js";
 import waitFor from "../helpers/wait-for.js";
 import portsMap from "../ports-map.js";
@@ -48,11 +49,9 @@ describe("target", () => {
       const compiler = webpack({
         ...config,
         target,
-        ...(target === false || target === "es5"
-          ? {
-              output: { chunkFormat: "array-push", path: "/" },
-            }
-          : {}),
+        ...((target === false || target === "es5") && {
+          output: { chunkFormat: "array-push", path: "/" },
+        }),
       });
       const server = new Server({ port }, compiler);
 
@@ -81,7 +80,7 @@ describe("target", () => {
           const deadline = Date.now() + 10000;
 
           while (
-            !consoleMessages.some((message) => message.text() === "Hey.") &&
+            consoleMessages.every((message) => message.text() !== "Hey.") &&
             Date.now() < deadline
           ) {
             await new Promise((resolve) => {
@@ -90,7 +89,7 @@ describe("target", () => {
           }
         }
 
-        t.assert.snapshot(consoleMessages.map((message) => message.text()));
+        t.assert.snapshot(await consoleTexts(consoleMessages));
 
         t.assert.snapshot(pageErrors);
       } finally {

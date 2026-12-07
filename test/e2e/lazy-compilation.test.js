@@ -78,7 +78,6 @@ describe("lazy compilation", () => {
       });
       await new Promise((resolve) => {
         const interval = setInterval(() => {
-          console.log(consoleMessages);
           if (consoleMessages.includes("One.")) {
             clearInterval(interval);
 
@@ -92,7 +91,6 @@ describe("lazy compilation", () => {
       });
       await new Promise((resolve) => {
         const interval = setInterval(() => {
-          console.log(consoleMessages);
           if (consoleMessages.includes("Two.")) {
             clearInterval(interval);
 
