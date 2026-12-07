@@ -321,6 +321,12 @@ server does not know, such as a proxy's, as long as its `Host` is allowed. A
 client you wire yourself has no token and is judged by its origin. Under
 `"auto"` there is no token, so nothing about the socket changes.
 
+With `allowedOrigins` set, `/webpack-dev-server/open-editor`, which opens a file
+in your editor, answers only the server's own page, by its exact origin, and a
+request that carries the token, as the overlay's does. A listed origin, every
+origin with `"all"`, and `file:` and browser-extension pages may use the server,
+but not open your editor by that alone.
+
 ### static.deny
 
 Type: `boolean | string[]`
