@@ -1,5 +1,7 @@
 import http from "node:http";
+import { connect as connectHttp2 } from "node:http2";
 import { after, before, describe, it } from "node:test";
+import connect from "connect";
 import { expect } from "expect";
 import request from "supertest";
 import webpack from "webpack";
@@ -7,7 +9,7 @@ import Server from "../../lib/Server.js";
 import config from "../fixtures/client-config/webpack.config.js";
 import portsMap from "../ports-map.js";
 
-const [port, backendPort] = portsMap["allowed-origins-proxy"];
+const [port, backendPort, http2Port] = portsMap["allowed-origins-proxy"];
 const serverOrigin = `http://localhost:${port}`;
 const listedOrigin = "http://app.localhost:3000";
 // The page's own hostname on another port: allowed, without credentials.
@@ -173,4 +175,71 @@ describe("allowedOrigins as a list, behind a proxy", () => {
       );
     });
   }
+});
+
+describe("allowedOrigins as a list, over HTTP/2", () => {
+  let server;
+
+  before(async () => {
+    server = new Server(
+      {
+        port: http2Port,
+        server: "http2",
+        app: () => connect(),
+        allowedHosts: "all",
+        allowedOrigins: [listedOrigin],
+        compress: false,
+        setupMiddlewares: (middlewares) => {
+          // HTTP/2 also takes headers as `[name, value]` pairs.
+          middlewares.push({
+            path: "/write-head-pairs",
+            middleware: (req, res) => {
+              res.writeHead(200, [
+                ["vary", "Accept-Encoding"],
+                ["access-control-allow-credentials", "true"],
+              ]);
+              res.end("secret");
+            },
+          });
+
+          return middlewares;
+        },
+      },
+      webpack(config),
+    );
+    await server.start();
+  });
+
+  after(async () => {
+    await server.stop();
+  });
+
+  it("checks headers given to writeHead as pairs", async () => {
+    const client = connectHttp2(`https://localhost:${http2Port}`, {
+      rejectUnauthorized: false,
+    });
+
+    try {
+      const headers = await new Promise((resolve, reject) => {
+        const req = client.request({
+          ":path": "/write-head-pairs",
+          origin: otherPortOrigin,
+        });
+
+        req.on("response", resolve);
+        req.on("error", reject);
+        req.resume();
+        req.end();
+      });
+
+      expect(headers[":status"]).toBe(200);
+      expect(headers["access-control-allow-origin"]).toBe(otherPortOrigin);
+      expect(headers["access-control-allow-credentials"]).toBeUndefined();
+      expect(varyNames(headers.vary)).toEqual(
+        expect.arrayContaining(["accept-encoding", "origin"]),
+      );
+    } finally {
+      client.close();
+    }
+  });
 });

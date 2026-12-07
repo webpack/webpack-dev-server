@@ -88,7 +88,7 @@ const listOfTests = {
   "proxy-web-socket-origin": 2,
   "host-header-validation": 1,
   "allowed-origins": 2,
-  "allowed-origins-proxy": 2,
+  "allowed-origins-proxy": 3,
   "cli-allowed-origins": 1,
   "static-deny": 2,
   "write-to-disk-clean": 2,
