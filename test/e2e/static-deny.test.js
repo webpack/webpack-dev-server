@@ -35,6 +35,11 @@ describe("static.deny", () => {
       "docs/index.html",
       "private/a.txt",
       "\u{1F600}.txt",
+      "\uFB03.txt",
+      "page",
+      "page.html",
+      "multi/index.html",
+      "multi/index2.html",
     ]) {
       fs.mkdirSync(path.dirname(path.join(directory, file)), {
         recursive: true,
@@ -259,6 +264,47 @@ describe("static.deny", () => {
     });
   });
 
+  describe("names `serve-static` adds, but would not serve", () => {
+    let server;
+
+    before(async () => {
+      server = await serve({
+        deny: ["page.html", "index2.html"],
+        staticOptions: {
+          extensions: ["html"],
+          index: ["index.html", "index2.html"],
+        },
+      });
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("serves a file that exists without the extension", async () => {
+      const response = await request(origin)
+        .get("/page")
+        .buffer(true)
+        .parse((res, callback) => {
+          let data = "";
+
+          res.on("data", (chunk) => {
+            data += chunk;
+          });
+          res.on("end", () => callback(null, data));
+        })
+        .expect(200);
+
+      // No extension, so no text type: read the body as it came.
+      expect(response.body).toBe("page");
+    });
+
+    it("serves the first index that exists", async () => {
+      await request(origin).get("/multi/").expect(200, "multi/index.html");
+      await request(origin).get("/multi/index2.html").expect(403);
+    });
+  });
+
   describe("names that fold to a denied one", () => {
     let server;
 
@@ -307,6 +353,11 @@ describe("static.deny", () => {
 
     it("lets `?` match one character outside the Basic Multilingual Plane", async () => {
       await request(origin).get("/%F0%9F%98%80.txt").expect(403);
+    });
+
+    it("lets `?` match one character that folds to several", async () => {
+      // U+FB03 LATIN SMALL LIGATURE FFI, which folds to `ffi`.
+      await request(origin).get("/%EF%AC%83.txt").expect(403);
     });
 
     it("reads an unclosed `{` as an ordinary character", async () => {
@@ -369,25 +420,38 @@ describe("static.deny", () => {
 
   describe("watched", () => {
     let server;
+    let ready;
 
     before(async () => {
-      server = await serve({ deny: true, watch: true });
+      server = new Server(
+        { port, static: { directory, deny: true, watch: true } },
+        webpack(config),
+      );
+
+      // Waited for on the watcher itself, from the moment it exists: what
+      // `getWatched()` holds mid-scan says nothing about whether it is done.
+      const { push } = server.staticWatchers;
+
+      ready = new Promise((resolve) => {
+        server.staticWatchers.push = (...watchers) => {
+          for (const watcher of watchers) {
+            watcher.once("ready", resolve);
+          }
+
+          return push.apply(server.staticWatchers, watchers);
+        };
+      });
+
+      await server.start();
+      await ready;
     });
 
     after(async () => {
       await server.stop();
     });
 
-    it("does not watch denied files, so changes to them are not announced", async () => {
-      const [watcher] = server.staticWatchers;
-
-      if (Object.keys(watcher.getWatched()).length === 0) {
-        await new Promise((resolve) => {
-          watcher.once("ready", resolve);
-        });
-      }
-
-      const watched = Object.entries(watcher.getWatched())
+    it("does not watch denied files, so changes to them are not announced", () => {
+      const watched = Object.entries(server.staticWatchers[0].getWatched())
         .flatMap(([dir, names]) => names.map((name) => path.join(dir, name)))
         .map((file) => path.relative(directory, file));
 

@@ -1,7 +1,7 @@
 /**
  * One path segment against the patterns: `*` and `?` within the segment
- * (`?` is one character, astral ones included), `{a,b}` for alternatives,
- * case-insensitively.
+ * (`?` is one character as written, astral ones included), `{a,b}` for
+ * alternatives, case-insensitively.
  * @param {string[]} patterns patterns
  * @returns {NameMatcher} whether a segment matches one of them
  */
@@ -61,9 +61,40 @@ export type StaticDeny = {
   isFileDenied: (filename: string) => Promise<boolean>;
 };
 export type NameMatcher = (name: string) => boolean;
-export type Tokens = (typeof STAR | typeof ANY | string)[];
-/** @import { BigIntStats } from "node:fs" */
-/** @typedef {(name: string) => boolean} NameMatcher */
-declare const STAR: 0;
-declare const ANY: 1;
-export {};
+/**
+ * A state of a pattern's automaton. `char` consumes that character of a
+ * name, `any` one character, `star` any number of them; `split` goes on to
+ * each of `outs` without consuming anything, and `match` ends the pattern.
+ */
+export type State =
+  | {
+      type: "char";
+      char: string;
+      next: State;
+    }
+  | {
+      type: "any";
+      next: State;
+    }
+  | {
+      type: "star";
+      next: State;
+    }
+  | {
+      type: "split";
+      outs: State[];
+    }
+  | {
+      type: "match";
+    };
+export type Item =
+  | {
+      type: "char";
+      char: string;
+    }
+  | {
+      type: "any";
+    }
+  | {
+      type: "star";
+    };

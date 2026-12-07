@@ -50,7 +50,11 @@ const fakeFs = {
       (target === path.join(root, "untraceable") ? { ino: 99n } : undefined);
 
     if (file) {
-      callback(null, { ino: file.ino, dev: 1n });
+      callback(null, {
+        ino: file.ino,
+        dev: 1n,
+        isDirectory: () => Boolean(file.entries),
+      });
     } else {
       callback(Object.assign(new Error("ENOENT"), { code: "ENOENT" }));
     }
@@ -127,5 +131,26 @@ describe("static.deny patterns", () => {
     expect(matches("server.kay")).toBe(true);
     expect(matches("server.ky")).toBe(false);
     expect(matches("index.html")).toBe(false);
+  });
+
+  it("let `?` stand for one character as written, even one that folds to several", async () => {
+    const { createNameMatcher } = await import("../lib/staticDeny.js");
+    const matches = createNameMatcher(["?.txt", "office"]);
+
+    // U+FB03 LATIN SMALL LIGATURE FFI folds to `ffi`.
+    expect(matches("\uFB03.txt")).toBe(true);
+    expect(matches("o\uFB03ce")).toBe(true);
+    expect(matches("ab.txt")).toBe(false);
+  });
+
+  it("compile brace groups without expanding every combination", async () => {
+    const { createNameMatcher } = await import("../lib/staticDeny.js");
+    const start = Date.now();
+    // 2^25 combinations, were they expanded.
+    const matches = createNameMatcher(["{a,b}".repeat(25)]);
+
+    expect(matches(`${"ab".repeat(12)}a`)).toBe(true);
+    expect(matches("a".repeat(24))).toBe(false);
+    expect(Date.now() - start).toBeLessThan(1000);
   });
 });
