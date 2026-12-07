@@ -91,6 +91,7 @@ const listOfTests = {
   "cli-allowed-origins": 1,
   "static-deny": 1,
   "write-to-disk-clean": 2,
+  "error-responses": 2,
 };
 
 let startPort = 8089;
