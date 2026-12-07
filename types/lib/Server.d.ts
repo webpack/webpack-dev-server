@@ -1591,6 +1591,26 @@ declare class Server<
    */
   private static isWebTarget;
   /**
+   * Keep a socket handed to an `upgrade` listener from taking the process
+   * down: Node.js removes its own `error` listener before emitting `upgrade`,
+   * and a socket no listener claims (a path that is not the hot endpoint's,
+   * or a proxy's while it resolves) has none until something adds one. A
+   * reset from the client would be an unhandled `error` event.
+   * @param {import("node:stream").Duplex} socket the upgrade's socket
+   */
+  static #guardUpgradeSocket(socket: import("node:stream").Duplex): void;
+  /**
+   * Answer an upgrade with a plain HTTP status and close it.
+   * @param {import("node:stream").Duplex} socket the upgrade's socket
+   * @param {number} status status code
+   * @param {string} message status message
+   */
+  static #refuseUpgrade(
+    socket: import("node:stream").Duplex,
+    status: number,
+    message: string,
+  ): void;
+  /**
    * @param {string} hostname a hostname, without brackets
    * @returns {boolean} true when it names this machine: `localhost`, a name under it, or a loopback address
    */
