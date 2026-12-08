@@ -1,5 +1,29 @@
 # Changelog
 
+## 6.2.1
+
+### Patch Changes
+
+- With `allowedOrigins` set to a list, the page's own origin is now the host and port it reached the server by, exactly, rather than its hostname on any port with the loopback names counted as one. Before, a page another server served on `localhost` could read the bundles through CORS and receive hot updates. (by [@alexander-akait](https://github.com/alexander-akait) in [#5776](https://github.com/webpack/webpack-dev-server/pull/5776))
+
+- Keep what an `allowedOrigins` list decided for a response when a proxy target, or another handler, sets headers of its own. `Vary` keeps `Origin`, and now also names `Referer`, `Sec-Fetch-Site` and `Sec-Fetch-Mode`, which a request without `Origin` is judged by, so a cache does not hand one page's answer to another. A target's `Access-Control-Allow-Credentials` is dropped when this server allowed the origin without credentials and the target named no origin of its own. (by [@alexander-akait](https://github.com/alexander-akait) in [#5825](https://github.com/webpack/webpack-dev-server/pull/5825))
+
+- Tighten the `Host` and `Origin` checks: an allowed `Host` no longer lets any origin through to the hot socket or a `ws: true` proxy without comparing the two, `client.webSocketURL.hostname` makes a name one the server answers to but no longer opens it to other origins, only a scheme ending in `-extension` counts as a browser extension (not `http://name-extension:8000`), and `Sec-Fetch-Site: none` no longer counts as same-origin on `/webpack-dev-server/invalidate`, `/webpack-dev-server/open-editor` and the lazy compilation stream. Visiting `/webpack-dev-server/invalidate` in the address bar now shows a button that recompiles. (by [@alexander-akait](https://github.com/alexander-akait) in [#5823](https://github.com/webpack/webpack-dev-server/pull/5823))
+
+- Guard the hot endpoint of a middleware that `setupMiddlewares` assigned to `devServer.middleware`. A refused upgrade now gets its status line before it is closed, including over https. Under `ipc`, a hot socket on a port of its own binds to `host` when one is given. (by [@alexander-akait](https://github.com/alexander-akait) in [#5826](https://github.com/webpack/webpack-dev-server/pull/5826))
+
+- Harden the hot socket. An upgrade the hot endpoint does not take, with no other listener to answer it, gets a 404 and is closed, and a reset on any upgrade socket no longer crashes the server. The hot endpoint's Host/Origin check is in place as soon as the socket exists, so a socket on a port of its own is checked during plugin mode's first build. That socket also binds to `host`, or to loopback under `ipc`, unless `webSocketServer.options.host` says otherwise. (by [@alexander-akait](https://github.com/alexander-akait) in [#5824](https://github.com/webpack/webpack-dev-server/pull/5824))
+
+- Put lazy compilation on the dev server's own port behind the `Host` and `Origin` checks: webpack's lazy compilation backend now gets a stand-in for the HTTP server, and its `/lazy-compilation-using-*` requests reach it only after those checks, instead of being answered before any middleware runs. Pages opened at another name for this machine (`app.localhost`, `127.0.0.2`) still reach it, and the stream's `Access-Control-Allow-Origin` names the page's origin instead of `*`. (by [@alexander-akait](https://github.com/alexander-akait) in [#5822](https://github.com/webpack/webpack-dev-server/pull/5822))
+
+- Answer `400` from `/webpack-dev-server/open-editor` when `launch-editor` cannot read the `fileName`, instead of leaving a rejected promise that stops the server under a `connect` app, and send the status text rather than a stack trace with absolute paths from the default Express app's error pages. (by [@alexander-akait](https://github.com/alexander-akait) in [#5819](https://github.com/webpack/webpack-dev-server/pull/5819))
+
+- Refuse a request to open the editor that shows no page it came from, when the server is reached through a network address. Over `http:` anywhere but `localhost` a browser sends neither `Sec-Fetch-Site` nor `Origin`, so any page could have the developer's editor open a file of its choosing. The overlay's own request carries its `Referer` and keeps working, as does every request through `localhost`. (by [@alexander-akait](https://github.com/alexander-akait) in [#5776](https://github.com/webpack/webpack-dev-server/pull/5776))
+  
+  With `allowedOrigins` set, opening the editor is also limited to the server's own page, by its exact origin, and to a request that carries the hot token, which the overlay's does. An origin `allowedOrigins` lists, every origin with `"all"`, and `file:` and browser-extension pages can still use the server, but no longer open the developer's editor by that alone.
+
+- Make `static.deny` judge the file a request is served with rather than the request path: a trailing `#` or an absolute-form target, a name `staticOptions.extensions` or `index` completes, another spelling the file system resolves to the same file, the build output when it shares the directory, and a `historyApiFallback` rewrite no longer get past it. Patterns are matched in linear time, `?` matches one character outside the Basic Multilingual Plane too, and denied files are no longer watched. (by [@alexander-akait](https://github.com/alexander-akait) in [#5820](https://github.com/webpack/webpack-dev-server/pull/5820))
+
 ## 6.2.0
 
 ### Minor Changes
