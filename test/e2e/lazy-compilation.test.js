@@ -358,20 +358,29 @@ describe("lazy compilation", () => {
   });
 
   for (const scope of ["", "@team"]) {
-    it(`tells the page which modules a stream starts compiling${scope ? ", from a path with an @ in it" : ""}`, async () => {
+    it(`tells the page which modules a stream starts compiling${scope ? ", from a path with an @ in it, through a symbolic link" : ""}`, async () => {
       // The backend's key replaces `@`, which no decoding brings back.
       const tmp = scope
         ? fs.mkdtempSync(path.join(os.tmpdir(), "wds-lazy-"))
         : undefined;
+      // Reached through a symbolic link, as macOS's temporary directory is:
+      // webpack resolves the module to its real path, the context is not.
       const context = tmp
-        ? path.join(tmp, scope, "app")
+        ? path.join(tmp, "link", scope, "app")
         : lazyCompilationSingleEntryConfig.context;
 
       if (tmp) {
-        fs.mkdirSync(context, { recursive: true });
+        const real = path.join(tmp, "real", scope, "app");
+
+        fs.mkdirSync(real, { recursive: true });
         fs.copyFileSync(
           path.join(lazyCompilationSingleEntryConfig.context, "entry.js"),
-          path.join(context, "entry.js"),
+          path.join(real, "entry.js"),
+        );
+        fs.symlinkSync(
+          path.join(tmp, "real"),
+          path.join(tmp, "link"),
+          process.platform === "win32" ? "junction" : "dir",
         );
       }
 
