@@ -2001,7 +2001,7 @@ declare class Server<
    * words: `static-changed` (and `content-changed`, its older name) reload the
    * page, and `error` is shown. The message itself still goes out as it always
    * did, for anything reading the socket directly.
-   * @deprecated use the middleware's `publish` or `publishTo`; this goes away in the next major release
+   * @deprecated use the middleware's `publish(payload)`, or `publish(payload, client)` for one client; this goes away in the next major release
    * @param {ClientConnection[]} clients clients
    * @param {string} type type
    * @param {EXPECTED_ANY=} data data
