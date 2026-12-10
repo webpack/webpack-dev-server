@@ -600,4 +600,97 @@ describe("lazy compilation", () => {
       await server.stop();
     }
   });
+
+  it("names every module still pending when another page starts one before the build ends", async () => {
+    const compiler = webpack(lazyCompilationMultipleEntriesConfig);
+    const server = new Server({ port }, compiler);
+
+    await server.start();
+
+    /** @type {import("node:http").ClientRequest[]} */
+    const streams = [];
+
+    try {
+      const hot = server.getHotMiddleware();
+      const published = [];
+      const publish = hot.publish.bind(hot);
+
+      hot.publish = (payload) => {
+        published.push(payload);
+
+        return publish(payload);
+      };
+
+      /**
+       * @param {string} file bundle to fetch
+       * @returns {Promise<string>} its source
+       */
+      const fetchText = (file) =>
+        new Promise((resolve, reject) => {
+          http
+            .get(`http://localhost:${port}/${file}`, (res) => {
+              let body = "";
+
+              res.setEncoding("utf8");
+              res.on("data", (chunk) => {
+                body += chunk;
+              });
+              res.on("end", () => resolve(body));
+            })
+            .on("error", reject);
+        });
+      const one = await fetchText("one.js");
+      const two = await fetchText("two.js");
+      const [prefix] = /\/lazy-compilation-using-\d+-/.exec(
+        decodeURIComponent(one),
+      );
+      const [, keyOne] = /const data = "([^"]*one\.js)"/.exec(one);
+      const [, keyTwo] = /const data = "([^"]*two\.js)"/.exec(two);
+      /**
+       * @param {string} keys the keys the stream names
+       * @returns {Promise<void>} once the stream is open
+       */
+      const open = (keys) =>
+        new Promise((resolve, reject) => {
+          const req = http.get(
+            {
+              host: "127.0.0.1",
+              port,
+              path: `${prefix}${keys}`,
+              headers: { host: `localhost:${port}` },
+            },
+            (res) => {
+              res.resume();
+              resolve();
+            },
+          );
+
+          req.on("error", reject);
+          streams.push(req);
+        });
+      const lazyCompiling = () =>
+        published.filter((payload) => payload.action === "lazy-compiling");
+
+      await open(keyOne);
+      // Another page starts `two.js` before that build has finished: the
+      // page shows one list per compilation and replaces it, so this one
+      // names both.
+      await open(keyTwo);
+
+      expect(lazyCompiling()).toEqual([
+        { action: "lazy-compiling", name: undefined, modules: ["./one.js"] },
+        {
+          action: "lazy-compiling",
+          name: undefined,
+          modules: ["./one.js", "./two.js"],
+        },
+      ]);
+    } finally {
+      for (const stream of streams) {
+        stream.destroy();
+      }
+
+      await server.stop();
+    }
+  });
 });
