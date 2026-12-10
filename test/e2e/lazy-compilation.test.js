@@ -1,4 +1,7 @@
+import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
+import path from "node:path";
 import { describe, it } from "node:test";
 
 import { expect } from "expect";
@@ -354,54 +357,114 @@ describe("lazy compilation", () => {
     });
   });
 
-  it("tells the page which modules a stream starts compiling", async () => {
-    const compiler = webpack(lazyCompilationSingleEntryConfig);
-    const server = new Server({ port }, compiler);
+  for (const scope of ["", "@team"]) {
+    it(`tells the page which modules a stream starts compiling${scope ? ", from a path with an @ in it" : ""}`, async () => {
+      // The backend's key replaces `@`, which no decoding brings back.
+      const tmp = scope
+        ? fs.mkdtempSync(path.join(os.tmpdir(), "wds-lazy-"))
+        : undefined;
+      const context = tmp
+        ? path.join(tmp, scope, "app")
+        : lazyCompilationSingleEntryConfig.context;
 
-    await server.start();
+      if (tmp) {
+        fs.mkdirSync(context, { recursive: true });
+        fs.copyFileSync(
+          path.join(lazyCompilationSingleEntryConfig.context, "entry.js"),
+          path.join(context, "entry.js"),
+        );
+      }
 
-    /** @type {import("node:http").ClientRequest[]} */
-    const streams = [];
-
-    try {
-      const hot = server.getHotMiddleware();
-      const published = [];
-      const publish = hot.publish.bind(hot);
-
-      hot.publish = (payload) => {
-        published.push(payload);
-
-        return publish(payload);
-      };
-
-      const main = await new Promise((resolve, reject) => {
-        http
-          .get(`http://localhost:${port}/main.js`, (res) => {
-            let body = "";
-
-            res.setEncoding("utf8");
-            res.on("data", (chunk) => {
-              body += chunk;
-            });
-            res.on("end", () => resolve(body));
-          })
-          .on("error", reject);
+      const compiler = webpack({
+        ...lazyCompilationSingleEntryConfig,
+        context,
       });
-      const [prefix] = /\/lazy-compilation-using-\d+-/.exec(
-        decodeURIComponent(main),
-      );
-      // The key the backend handed out for the entry, as the page has it.
-      const [, key] = /const data = "([^"]*entry\.js)"/.exec(main);
-      /**
-       * @returns {Promise<void>} once the stream is open
-       */
-      const open = () =>
-        new Promise((resolve, reject) => {
+      const server = new Server({ port }, compiler);
+
+      await server.start();
+
+      /** @type {import("node:http").ClientRequest[]} */
+      const streams = [];
+
+      try {
+        const hot = server.getHotMiddleware();
+        const published = [];
+        const publish = hot.publish.bind(hot);
+
+        hot.publish = (payload) => {
+          published.push(payload);
+
+          return publish(payload);
+        };
+
+        const main = await new Promise((resolve, reject) => {
+          http
+            .get(`http://localhost:${port}/main.js`, (res) => {
+              let body = "";
+
+              res.setEncoding("utf8");
+              res.on("data", (chunk) => {
+                body += chunk;
+              });
+              res.on("end", () => resolve(body));
+            })
+            .on("error", reject);
+        });
+        const [prefix] = /\/lazy-compilation-using-\d+-/.exec(
+          decodeURIComponent(main),
+        );
+        // The key the backend handed out for the entry, as the page has it.
+        const [, key] = /const data = "([^"]*entry\.js)"/.exec(main);
+        /**
+         * @returns {Promise<void>} once the stream is open
+         */
+        const open = () =>
+          new Promise((resolve, reject) => {
+            const req = http.get(
+              {
+                host: "127.0.0.1",
+                port,
+                path: `${prefix}${key}`,
+                headers: { host: `localhost:${port}` },
+              },
+              (res) => {
+                res.resume();
+                resolve();
+              },
+            );
+
+            req.on("error", reject);
+            streams.push(req);
+          });
+
+        await open();
+
+        const lazyCompiling = published.filter(
+          (payload) => payload.action === "lazy-compiling",
+        );
+
+        expect(lazyCompiling).toEqual([
+          {
+            action: "lazy-compiling",
+            name: undefined,
+            modules: ["./entry.js"],
+          },
+        ]);
+
+        // Already in use: no build, so nothing to say.
+        await open();
+
+        expect(
+          published.filter((payload) => payload.action === "lazy-compiling"),
+        ).toHaveLength(1);
+
+        // A key the backend never handed out starts no build either.
+        await new Promise((resolve, reject) => {
           const req = http.get(
             {
               host: "127.0.0.1",
               port,
-              path: `${prefix}${key}`,
+              path: `${prefix}${encodeURIComponent("/not/a/module.js")}`,
               headers: { host: `localhost:${port}` },
             },
             (res) => {
@@ -414,51 +477,20 @@ describe("lazy compilation", () => {
           streams.push(req);
         });
 
-      await open();
+        expect(
+          published.filter((payload) => payload.action === "lazy-compiling"),
+        ).toHaveLength(1);
+      } finally {
+        for (const stream of streams) {
+          stream.destroy();
+        }
 
-      const lazyCompiling = published.filter(
-        (payload) => payload.action === "lazy-compiling",
-      );
+        await server.stop();
 
-      expect(lazyCompiling).toEqual([
-        { action: "lazy-compiling", name: undefined, modules: ["./entry.js"] },
-      ]);
-
-      // Already in use: no build, so nothing to say.
-      await open();
-
-      expect(
-        published.filter((payload) => payload.action === "lazy-compiling"),
-      ).toHaveLength(1);
-
-      // A key the backend never handed out starts no build either.
-      await new Promise((resolve, reject) => {
-        const req = http.get(
-          {
-            host: "127.0.0.1",
-            port,
-            path: `${prefix}${encodeURIComponent("/not/a/module.js")}`,
-            headers: { host: `localhost:${port}` },
-          },
-          (res) => {
-            res.resume();
-            resolve();
-          },
-        );
-
-        req.on("error", reject);
-        streams.push(req);
-      });
-
-      expect(
-        published.filter((payload) => payload.action === "lazy-compiling"),
-      ).toHaveLength(1);
-    } finally {
-      for (const stream of streams) {
-        stream.destroy();
+        if (tmp) {
+          fs.rmSync(tmp, { recursive: true, force: true });
+        }
       }
-
-      await server.stop();
-    }
-  });
+    });
+  }
 });

@@ -1614,14 +1614,19 @@ declare class Server<
    * The modules a lazy compilation request names, as a developer reads them:
    * relative to the compiler's context, without loaders or a query.
    *
-   * The backend keys a module by its identifier, `@` replaced and encoded,
-   * and a request lists the keys after its prefix, separated by `@`. Only
+   * A request lists the backend's keys after its prefix, separated by `@`.
+   * Each is looked up in the last build; one it does not know is read out of
+   * the key itself, which is the module's identifier with `@` replaced and
+   * encoded — so it is compared with a context written the same way. Only
    * shown, never acted on: the backend itself counts only keys it handed out.
    * @param {string} requestUrl the request's url
-   * @param {string} context the compiler's context
+   * @param {Compiler} compiler the compiler the request started a build of
    * @returns {string[]} the modules, at most ten
    */
-  static #lazyCompilationModules(requestUrl: string, context: string): string[];
+  static #lazyCompilationModules(
+    requestUrl: string,
+    compiler: Compiler,
+  ): string[];
   /**
    * @param {string} hostname a hostname, without brackets
    * @returns {boolean} true when it names this machine: `localhost`, a name under it, or a loopback address
