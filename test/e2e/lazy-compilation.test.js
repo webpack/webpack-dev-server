@@ -609,6 +609,8 @@ describe("lazy compilation", () => {
 
     /** @type {import("node:http").ClientRequest[]} */
     const streams = [];
+    const { promise: buildHeld, resolve: releaseBuild } =
+      /** @type {PromiseWithResolvers<void>} */ (Promise.withResolvers());
 
     try {
       const hot = server.getHotMiddleware();
@@ -671,6 +673,15 @@ describe("lazy compilation", () => {
       const lazyCompiling = () =>
         published.filter((payload) => payload.action === "lazy-compiling");
 
+      // The build the first stream starts is held until the second has been
+      // heard, so it cannot finish, and empty the list, in between.
+      compiler.hooks.beforeCompile.tapAsync(
+        "hold-build",
+        (_params, callback) => {
+          buildHeld.then(() => callback());
+        },
+      );
+
       await open(keyOne);
       // Another page starts `two.js` before that build has finished: the
       // page shows one list per compilation and replaces it, so this one
@@ -686,6 +697,8 @@ describe("lazy compilation", () => {
         },
       ]);
     } finally {
+      releaseBuild();
+
       for (const stream of streams) {
         stream.destroy();
       }
