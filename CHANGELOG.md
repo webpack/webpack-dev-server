@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.3.0
+
+### Minor Changes
+
+- Tell the page which modules lazy compilation starts compiling when the page begins using them, so it does not look broken while it waits. The server publishes `{ action: "lazy-compiling", modules }` to the hot clients, and the client names them in its building badge until that build finishes. webpack-dev-middleware is now required at `^8.8.0`, the release whose client shows them. (by [@alexander-akait](https://github.com/alexander-akait) in [#5828](https://github.com/webpack/webpack-dev-server/pull/5828))
+
 ## 6.2.1
 
 ### Patch Changes
