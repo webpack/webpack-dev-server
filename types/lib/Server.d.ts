@@ -1611,6 +1611,25 @@ declare class Server<
     message: string,
   ): void;
   /**
+   * The modules a lazy compilation request names, as a developer reads them:
+   * relative to the compiler's context.
+   *
+   * A request lists the backend's keys after its prefix, separated by `@`:
+   * every module the page uses, those it already did among them, when a new
+   * one makes it open another stream. Each is looked up in the last build,
+   * which handed them out: the key replaces `@` before encoding, so the path
+   * cannot be read back out of it. One that build already compiled is not
+   * what the build starting now compiles, and one it does not know is not a
+   * module the backend counts either, so both are left out.
+   * @param {string} requestUrl the request's url
+   * @param {Compiler} compiler the compiler the request started a build of
+   * @returns {string[]} the modules
+   */
+  static #lazyCompilationModules(
+    requestUrl: string,
+    compiler: Compiler,
+  ): string[];
+  /**
    * @param {string} hostname a hostname, without brackets
    * @returns {boolean} true when it names this machine: `localhost`, a name under it, or a loopback address
    */

@@ -1,6 +1,10 @@
+import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
+import path from "node:path";
 import { describe, it } from "node:test";
 
+import { expect } from "expect";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import config from "../fixtures/client-config/webpack.config.js";
@@ -351,5 +355,249 @@ describe("lazy compilation", () => {
         await server.stop();
       }
     });
+  });
+
+  for (const scope of ["", "@team"]) {
+    it(`tells the page which modules a stream starts compiling${scope ? ", from a path with an @ in it, through a symbolic link" : ""}`, async () => {
+      // The backend's key replaces `@`, which no decoding brings back.
+      const tmp = scope
+        ? fs.mkdtempSync(path.join(os.tmpdir(), "wds-lazy-"))
+        : undefined;
+      // Reached through a symbolic link, as macOS's temporary directory is:
+      // webpack resolves the module to its real path, the context is not.
+      const context = tmp
+        ? path.join(tmp, "link", scope, "app")
+        : lazyCompilationSingleEntryConfig.context;
+
+      if (tmp) {
+        const real = path.join(tmp, "real", scope, "app");
+
+        fs.mkdirSync(real, { recursive: true });
+        fs.copyFileSync(
+          path.join(lazyCompilationSingleEntryConfig.context, "entry.js"),
+          path.join(real, "entry.js"),
+        );
+        fs.symlinkSync(
+          path.join(tmp, "real"),
+          path.join(tmp, "link"),
+          process.platform === "win32" ? "junction" : "dir",
+        );
+      }
+
+      const compiler = webpack({
+        ...lazyCompilationSingleEntryConfig,
+        context,
+      });
+      const server = new Server({ port }, compiler);
+
+      await server.start();
+
+      /** @type {import("node:http").ClientRequest[]} */
+      const streams = [];
+
+      try {
+        const hot = server.getHotMiddleware();
+        const published = [];
+        const publish = hot.publish.bind(hot);
+
+        hot.publish = (payload) => {
+          published.push(payload);
+
+          return publish(payload);
+        };
+
+        const main = await new Promise((resolve, reject) => {
+          http
+            .get(`http://localhost:${port}/main.js`, (res) => {
+              let body = "";
+
+              res.setEncoding("utf8");
+              res.on("data", (chunk) => {
+                body += chunk;
+              });
+              res.on("end", () => resolve(body));
+            })
+            .on("error", reject);
+        });
+        const [prefix] = /\/lazy-compilation-using-\d+-/.exec(
+          decodeURIComponent(main),
+        );
+        // The key the backend handed out for the entry, as the page has it.
+        const [, key] = /const data = "([^"]*entry\.js)"/.exec(main);
+        /**
+         * @returns {Promise<void>} once the stream is open
+         */
+        const open = () =>
+          new Promise((resolve, reject) => {
+            const req = http.get(
+              {
+                host: "127.0.0.1",
+                port,
+                path: `${prefix}${key}`,
+                headers: { host: `localhost:${port}` },
+              },
+              (res) => {
+                res.resume();
+                resolve();
+              },
+            );
+
+            req.on("error", reject);
+            streams.push(req);
+          });
+
+        await open();
+
+        const lazyCompiling = published.filter(
+          (payload) => payload.action === "lazy-compiling",
+        );
+
+        expect(lazyCompiling).toEqual([
+          {
+            action: "lazy-compiling",
+            name: undefined,
+            modules: ["./entry.js"],
+          },
+        ]);
+
+        // Already in use: no build, so nothing to say.
+        await open();
+
+        expect(
+          published.filter((payload) => payload.action === "lazy-compiling"),
+        ).toHaveLength(1);
+
+        // A key the backend never handed out starts no build either.
+        await new Promise((resolve, reject) => {
+          const req = http.get(
+            {
+              host: "127.0.0.1",
+              port,
+              path: `${prefix}${encodeURIComponent("/not/a/module.js")}`,
+              headers: { host: `localhost:${port}` },
+            },
+            (res) => {
+              res.resume();
+              resolve();
+            },
+          );
+
+          req.on("error", reject);
+          streams.push(req);
+        });
+
+        expect(
+          published.filter((payload) => payload.action === "lazy-compiling"),
+        ).toHaveLength(1);
+      } finally {
+        for (const stream of streams) {
+          stream.destroy();
+        }
+
+        await server.stop();
+
+        if (tmp) {
+          fs.rmSync(tmp, { recursive: true, force: true });
+        }
+      }
+    });
+  }
+
+  it("names only the modules a stream starts compiling, not those it keeps", async () => {
+    const compiler = webpack(lazyCompilationMultipleEntriesConfig);
+    const server = new Server({ port }, compiler);
+
+    await server.start();
+
+    /** @type {import("node:http").ClientRequest[]} */
+    const streams = [];
+
+    try {
+      const hot = server.getHotMiddleware();
+      const published = [];
+      const publish = hot.publish.bind(hot);
+
+      hot.publish = (payload) => {
+        published.push(payload);
+
+        return publish(payload);
+      };
+
+      /**
+       * @param {string} file bundle to fetch
+       * @returns {Promise<string>} its source
+       */
+      const fetchText = (file) =>
+        new Promise((resolve, reject) => {
+          http
+            .get(`http://localhost:${port}/${file}`, (res) => {
+              let body = "";
+
+              res.setEncoding("utf8");
+              res.on("data", (chunk) => {
+                body += chunk;
+              });
+              res.on("end", () => resolve(body));
+            })
+            .on("error", reject);
+        });
+      const one = await fetchText("one.js");
+      const two = await fetchText("two.js");
+      const [prefix] = /\/lazy-compilation-using-\d+-/.exec(
+        decodeURIComponent(one),
+      );
+      const [, keyOne] = /const data = "([^"]*one\.js)"/.exec(one);
+      const [, keyTwo] = /const data = "([^"]*two\.js)"/.exec(two);
+      /**
+       * @param {string} keys the keys the stream names
+       * @returns {Promise<void>} once the stream is open
+       */
+      const open = (keys) =>
+        new Promise((resolve, reject) => {
+          const req = http.get(
+            {
+              host: "127.0.0.1",
+              port,
+              path: `${prefix}${keys}`,
+              headers: { host: `localhost:${port}` },
+            },
+            (res) => {
+              res.resume();
+              resolve();
+            },
+          );
+
+          req.on("error", reject);
+          streams.push(req);
+        });
+      const lazyCompiling = () =>
+        published.filter((payload) => payload.action === "lazy-compiling");
+
+      // The backend reads `two.js?x` as a key of its own, which it never
+      // handed out: only `one.js` starts compiling.
+      await open(`${keyOne}@${keyTwo}?x`);
+      await new Promise((resolve) => {
+        server.middleware.waitUntilValid(resolve);
+      });
+
+      expect(lazyCompiling()).toEqual([
+        { action: "lazy-compiling", name: undefined, modules: ["./one.js"] },
+      ]);
+
+      // The page starts using `two.js` too: its stream names both, and only
+      // `two.js` is compiled.
+      await open(`${keyOne}@${keyTwo}`);
+
+      expect(lazyCompiling()).toEqual([
+        { action: "lazy-compiling", name: undefined, modules: ["./one.js"] },
+        { action: "lazy-compiling", name: undefined, modules: ["./two.js"] },
+      ]);
+    } finally {
+      for (const stream of streams) {
+        stream.destroy();
+      }
+
+      await server.stop();
+    }
   });
 });
