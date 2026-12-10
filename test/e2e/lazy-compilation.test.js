@@ -573,7 +573,9 @@ describe("lazy compilation", () => {
       const lazyCompiling = () =>
         published.filter((payload) => payload.action === "lazy-compiling");
 
-      await open(keyOne);
+      // The backend reads `two.js?x` as a key of its own, which it never
+      // handed out: only `one.js` starts compiling.
+      await open(`${keyOne}@${keyTwo}?x`);
       await new Promise((resolve) => {
         server.middleware.waitUntilValid(resolve);
       });
