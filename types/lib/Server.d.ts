@@ -1614,8 +1614,11 @@ declare class Server<
    * The modules a lazy compilation request names, as a developer reads them:
    * relative to the compiler's context, without loaders or a query.
    *
-   * A request lists the backend's keys after its prefix, separated by `@`.
-   * Each is looked up in the last build; one it does not know is read out of
+   * A request lists the backend's keys after its prefix, separated by `@`:
+   * every module the page uses, those it already did among them, when a new
+   * one makes it open another stream. One the last build already compiled is
+   * not what the build starting now compiles, so it is left out. Each other
+   * is looked up in the last build; one it does not know is read out of
    * the key itself, which is the module's identifier with `@` replaced and
    * encoded — so it is compared with a context written the same way. Only
    * shown, never acted on: the backend itself counts only keys it handed out.
