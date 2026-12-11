@@ -292,5 +292,21 @@ describe("host", () => {
     });
   }
 
-  it.todo("should throw an error on an invalid host");
+  it("should throw an error on an invalid host", async () => {
+    // `.invalid` is reserved (RFC 2606) and never resolves; some resolvers
+    // answer `EAI_AGAIN` instead of `ENOTFOUND`
+    for (const host of ["host.invalid", "http://localhost"]) {
+      const compiler = webpack(config);
+      const server = new Server({ host, port }, compiler);
+
+      await expect(server.start()).rejects.toThrow(/ENOTFOUND|EAI_AGAIN/);
+      await new Promise((resolve) => {
+        compiler.close(resolve);
+      });
+    }
+
+    expect(() => new Server({ host: "", port }, webpack(config))).toThrow(
+      "Invalid options object",
+    );
+  });
 });
