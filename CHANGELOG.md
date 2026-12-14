@@ -1,5 +1,19 @@
 # Changelog
 
+## 6.3.0
+
+### Minor Changes
+
+- Tell the page which modules lazy compilation starts compiling when the page begins using them, so it does not look broken while it waits. The server publishes `{ action: "lazy-compiling", modules }` to the hot clients, and the client names them in its building badge until that build finishes. webpack-dev-middleware is now required at `^8.8.0`, the release whose client shows them. (by [@alexander-akait](https://github.com/alexander-akait) in [#5828](https://github.com/webpack/webpack-dev-server/pull/5828))
+
+- Watch `watchFiles` and `static.watch` with watchpack, which webpack already watches with, instead of chokidar. The chokidar options still work: `usePolling` and `interval` become watchpack's `poll` (every 100ms unless told otherwise, as chokidar polls), and globs, in the paths and in `ignored`, keep matching files created later. An `ignored` function gets the path only, without the stats chokidar passed. A watcher in `server.staticWatchers` reports new files as a `change` of kind `add` instead of an `add` event. (by [@alexander-akait](https://github.com/alexander-akait) in [#5834](https://github.com/webpack/webpack-dev-server/pull/5834))
+
+### Patch Changes
+
+- Generate the self-signed development certificate with `node:crypto` instead of the `selfsigned` package, which removes 21 packages from the install. The certificate has the same names, extensions, key size and 30-day lifetime as before. (by [@alexander-akait](https://github.com/alexander-akait) in [#5839](https://github.com/webpack/webpack-dev-server/pull/5839))
+
+- Drop the `graceful-fs`, `ipaddr.js`, `p-retry` and `@types/bonjour` dependencies in favour of `node:fs`, `node:net` and a plain retry loop. The `IPv4` and `IPv6` type aliases, which only re-exported the `ipaddr.js` types and were not used by any option or method, are gone with it. (by [@alexander-akait](https://github.com/alexander-akait) in [#5836](https://github.com/webpack/webpack-dev-server/pull/5836))
+
 ## 6.2.1
 
 ### Patch Changes
