@@ -734,7 +734,7 @@ describe("static.deny", () => {
       );
 
       // Waited for on the watcher itself, from the moment it exists: what
-      // `getWatched()` holds mid-scan says nothing about whether it is done.
+      // it knows mid-scan says nothing about whether it is done.
       const { push } = server.staticWatchers;
 
       ready = new Promise((resolve) => {
@@ -756,9 +756,12 @@ describe("static.deny", () => {
     });
 
     it("does not watch denied files, so changes to them are not announced", () => {
-      const watched = Object.entries(server.staticWatchers[0].getWatched())
-        .flatMap(([dir, names]) => names.map((name) => path.join(dir, name)))
-        .map((file) => path.relative(directory, file));
+      // the files and directories the watcher found, ignored ones left out
+      const watched = server.staticWatchers[0]
+        .getTimeInfoEntries()
+        .keys()
+        .map((file) => path.relative(directory, file))
+        .toArray();
 
       expect(watched).toContain("index.txt");
       expect(watched).not.toContain("server.key");

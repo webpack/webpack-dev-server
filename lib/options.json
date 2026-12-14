@@ -842,7 +842,7 @@
             {
               "type": "object",
               "description": "Options for watch.",
-              "link": "https://github.com/paulmillr/chokidar#api"
+              "link": "https://github.com/webpack/watchpack#options"
             }
           ],
           "description": "Watches for files in static content directory.",
@@ -923,8 +923,8 @@
         },
         "options": {
           "type": "object",
-          "description": "Configure advanced options for watching. See the chokidar documentation for the possible options.",
-          "link": "https://github.com/paulmillr/chokidar#api",
+          "description": "Configure advanced options for watching. See the watchpack documentation for the possible options.",
+          "link": "https://github.com/webpack/watchpack#options",
           "additionalProperties": true
         }
       },

@@ -5,7 +5,8 @@ import webpack from "webpack";
 import Server from "../lib/Server.js";
 
 process.env.CHOKIDAR_USEPOLLING = "true";
-process.env.WATCHPACK_POLLING = "true";
+// polled as often as chokidar polls by default
+process.env.WATCHPACK_POLLING = "100";
 
 // A test that throws between `start()` and `stop()` never reaches its own
 // cleanup, so its server keeps the port and every later test in the file dies

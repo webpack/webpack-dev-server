@@ -126,15 +126,11 @@ exports[`watchFiles option > should work with options > {\"interval\":400,\"poll
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 400,
   "persistent": true,
-  "usePolling": true,
+  "poll": 400,
 }
 `;
 
@@ -156,15 +152,11 @@ exports[`watchFiles option > should work with options > {\"poll\":200} > should 
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 200,
   "persistent": true,
-  "usePolling": true,
+  "poll": 200,
 }
 `;
 
@@ -186,15 +178,11 @@ exports[`watchFiles option > should work with options > {\"poll\":true} > should
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 100,
   "persistent": true,
-  "usePolling": true,
+  "poll": 100,
 }
 `;
 
@@ -212,19 +200,41 @@ exports[`watchFiles option > should work with options > {\"poll\":true} > should
 []
 `;
 
+exports[`watchFiles option > should work with options > {\"usePolling\":false,\"interval\":200,\"poll\":400} > should reload when file content is changed 1`] = `
+{
+  "alwaysStat": true,
+  "atomic": false,
+  "followSymlinks": false,
+  "ignoreInitial": true,
+  "ignorePermissionErrors": true,
+  "persistent": true,
+  "poll": false,
+}
+`;
+
+exports[`watchFiles option > should work with options > {\"usePolling\":false,\"interval\":200,\"poll\":400} > should reload when file content is changed 2`] = `
+200
+`;
+
+exports[`watchFiles option > should work with options > {\"usePolling\":false,\"interval\":200,\"poll\":400} > should reload when file content is changed 3`] = `
+[
+  "Hey.",
+]
+`;
+
+exports[`watchFiles option > should work with options > {\"usePolling\":false,\"interval\":200,\"poll\":400} > should reload when file content is changed 4`] = `
+[]
+`;
+
 exports[`watchFiles option > should work with options > {\"usePolling\":false,\"poll\":200} > should reload when file content is changed 1`] = `
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 200,
   "persistent": true,
-  "usePolling": true,
+  "poll": false,
 }
 `;
 
@@ -246,15 +256,11 @@ exports[`watchFiles option > should work with options > {\"usePolling\":false,\"
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 100,
   "persistent": true,
-  "usePolling": true,
+  "poll": false,
 }
 `;
 
@@ -276,15 +282,11 @@ exports[`watchFiles option > should work with options > {\"usePolling\":false} >
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 100,
   "persistent": true,
-  "usePolling": true,
+  "poll": false,
 }
 `;
 
@@ -302,19 +304,41 @@ exports[`watchFiles option > should work with options > {\"usePolling\":false} >
 []
 `;
 
+exports[`watchFiles option > should work with options > {\"usePolling\":true,\"interval\":200,\"poll\":400} > should reload when file content is changed 1`] = `
+{
+  "alwaysStat": true,
+  "atomic": false,
+  "followSymlinks": false,
+  "ignoreInitial": true,
+  "ignorePermissionErrors": true,
+  "persistent": true,
+  "poll": 200,
+}
+`;
+
+exports[`watchFiles option > should work with options > {\"usePolling\":true,\"interval\":200,\"poll\":400} > should reload when file content is changed 2`] = `
+200
+`;
+
+exports[`watchFiles option > should work with options > {\"usePolling\":true,\"interval\":200,\"poll\":400} > should reload when file content is changed 3`] = `
+[
+  "Hey.",
+]
+`;
+
+exports[`watchFiles option > should work with options > {\"usePolling\":true,\"interval\":200,\"poll\":400} > should reload when file content is changed 4`] = `
+[]
+`;
+
 exports[`watchFiles option > should work with options > {\"usePolling\":true,\"poll\":200} > should reload when file content is changed 1`] = `
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 200,
   "persistent": true,
-  "usePolling": true,
+  "poll": 200,
 }
 `;
 
@@ -336,15 +360,11 @@ exports[`watchFiles option > should work with options > {\"usePolling\":true} > 
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 100,
   "persistent": true,
-  "usePolling": true,
+  "poll": 100,
 }
 `;
 
@@ -366,15 +386,11 @@ exports[`watchFiles option > should work with options > {} > should reload when 
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 100,
   "persistent": true,
-  "usePolling": true,
+  "poll": false,
 }
 `;
 
@@ -396,15 +412,11 @@ exports[`watchFiles option > should work with options > {} > should reload when 
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": undefined,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 100,
   "persistent": true,
-  "usePolling": true,
+  "poll": false,
 }
 `;
 
@@ -425,16 +437,12 @@ exports[`watchFiles option > should work with options > {} > should reload when 
 exports[`watchFiles option > should work with options > {} > should reload when file content is changed 17`] = `
 {
   "alwaysStat": true,
-  "atomic": true,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
+  "atomic": undefined,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 100,
   "persistent": true,
-  "usePolling": true,
+  "poll": false,
 }
 `;
 
@@ -460,15 +468,11 @@ exports[`watchFiles option > should work with options > {} > should reload when 
 {
   "alwaysStat": undefined,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 100,
   "persistent": true,
-  "usePolling": true,
+  "poll": false,
 }
 `;
 
@@ -490,16 +494,12 @@ exports[`watchFiles option > should work with options > {} > should reload when 
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "depth": undefined,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 100,
   "persistent": true,
-  "usePolling": true,
+  "poll": false,
 }
 `;
 
@@ -521,15 +521,11 @@ exports[`watchFiles option > should work with options > {} > should reload when 
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": undefined,
-  "ignored": [],
-  "interval": 100,
   "persistent": true,
-  "usePolling": true,
+  "poll": false,
 }
 `;
 
@@ -561,15 +557,11 @@ exports[`watchFiles option > should work with options > {} > should reload when 
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 100,
   "persistent": true,
-  "usePolling": true,
+  "poll": false,
 }
 `;
 
@@ -591,15 +583,11 @@ exports[`watchFiles option > should work with options > {} > should reload when 
 {
   "alwaysStat": true,
   "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
   "followSymlinks": false,
   "ignoreInitial": true,
   "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 100,
   "persistent": undefined,
-  "usePolling": true,
+  "poll": false,
 }
 `;
 
@@ -642,65 +630,5 @@ exports[`watchFiles option > should work with string and path to file > should r
 `;
 
 exports[`watchFiles option > should work with string and path to file > should reload when file content is changed 3`] = `
-[]
-`;
-
-exports[`watchFiles option > should work with options > {\"usePolling\":false,\"interval\":200,\"poll\":400} > should reload when file content is changed 1`] = `
-{
-  "alwaysStat": true,
-  "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
-  "followSymlinks": false,
-  "ignoreInitial": true,
-  "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 200,
-  "persistent": true,
-  "usePolling": true,
-}
-`;
-
-exports[`watchFiles option > should work with options > {\"usePolling\":true,\"interval\":200,\"poll\":400} > should reload when file content is changed 1`] = `
-{
-  "alwaysStat": true,
-  "atomic": false,
-  "awaitWriteFinish": false,
-  "binaryInterval": 300,
-  "followSymlinks": false,
-  "ignoreInitial": true,
-  "ignorePermissionErrors": true,
-  "ignored": [],
-  "interval": 200,
-  "persistent": true,
-  "usePolling": true,
-}
-`;
-
-exports[`watchFiles option > should work with options > {\"usePolling\":false,\"interval\":200,\"poll\":400} > should reload when file content is changed 2`] = `
-200
-`;
-
-exports[`watchFiles option > should work with options > {\"usePolling\":true,\"interval\":200,\"poll\":400} > should reload when file content is changed 2`] = `
-200
-`;
-
-exports[`watchFiles option > should work with options > {\"usePolling\":false,\"interval\":200,\"poll\":400} > should reload when file content is changed 3`] = `
-[
-  "Hey.",
-]
-`;
-
-exports[`watchFiles option > should work with options > {\"usePolling\":true,\"interval\":200,\"poll\":400} > should reload when file content is changed 3`] = `
-[
-  "Hey.",
-]
-`;
-
-exports[`watchFiles option > should work with options > {\"usePolling\":false,\"interval\":200,\"poll\":400} > should reload when file content is changed 4`] = `
-[]
-`;
-
-exports[`watchFiles option > should work with options > {\"usePolling\":true,\"interval\":200,\"poll\":400} > should reload when file content is changed 4`] = `
 []
 `;

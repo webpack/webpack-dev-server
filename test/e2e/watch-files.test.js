@@ -345,8 +345,9 @@ describe("watchFiles option", () => {
           watchFiles: {
             paths: watchDir,
             options: {
-              ignored: (filePath, stats) =>
-                stats?.isFile() && !filePath.endsWith(".txt"),
+              // files without the extension, the directories stay watched
+              ignored: (filePath) =>
+                path.extname(filePath) !== "" && !filePath.endsWith(".txt"),
             },
           },
           port,
@@ -1191,19 +1192,20 @@ describe("watchFiles option", () => {
 
       const [watcher] = server.staticWatchers;
       const added = new Promise((resolve) => {
-        const onAdd = (item) => {
-          if (item !== newFile) {
+        // watchpack reports a new file as a change of kind `add`
+        const onAdd = (item, _mtime, _type, kind) => {
+          if (item !== newFile || kind !== "add") {
             return;
           }
 
-          watcher.off("add", onAdd);
+          watcher.off("change", onAdd);
           // Removed before the server re-checks the new path against the
           // globs, which then no longer match it.
           fs.rmSync(newFile, { force: true });
           resolve();
         };
 
-        watcher.on("add", onAdd);
+        watcher.on("change", onAdd);
       });
 
       fs.writeFileSync(newFile, "", "utf8");
