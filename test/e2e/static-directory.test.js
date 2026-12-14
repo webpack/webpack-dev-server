@@ -104,9 +104,9 @@ describe("static.directory option", () => {
 
     it("watches folder recursively", () =>
       new Promise((resolve) => {
-        // chokidar emitted a change,
+        // the watcher emitted a change,
         // meaning it watched the file correctly
-        server.staticWatchers[0].on("change", (filepath) => {
+        server.staticWatchers[0].once("change", (filepath) => {
           expect(typeof filepath).toBe("string");
           resolve();
         });
@@ -127,15 +127,21 @@ describe("static.directory option", () => {
 
         fs.writeFileSync(filePath, "foo", "utf8");
 
-        // chokidar emitted a change,
+        // the watcher reported the change (not the creation above),
         // meaning it watched the file correctly
-        server.staticWatchers[0].on("change", (filepath) => {
+        const onChange = (filepath, _mtime, _type, kind) => {
+          if (kind !== "change") return;
+
+          server.staticWatchers[0].off("change", onChange);
+
           expect(typeof filepath).toBe("string");
 
-          fs.unlinkSync(filePath);
+          fs.rmSync(filePath, { force: true });
 
           resolve();
-        });
+        };
+
+        server.staticWatchers[0].on("change", onChange);
 
         // change a file manually
         setTimeout(() => {
