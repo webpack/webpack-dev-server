@@ -1,8 +1,8 @@
+import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { expect } from "expect";
-import fs from "graceful-fs";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import oneWebTargetConfiguration from "../fixtures/multi-compiler-one-configuration/webpack.config.js";

@@ -1,9 +1,9 @@
+import fs from "node:fs";
 import https from "node:https";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { expect } from "expect";
-import fs from "graceful-fs";
 import { spyOn } from "jest-mock";
 import request from "supertest";
 import webpack from "webpack";

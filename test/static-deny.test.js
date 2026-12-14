@@ -66,7 +66,7 @@ describe("static.deny on a file system with aliases", () => {
   let staticDeny;
 
   before(async () => {
-    fsMock = mock.module("graceful-fs", { defaultExport: fakeFs });
+    fsMock = mock.module("node:fs", { defaultExport: fakeFs });
 
     // A copy of its own: the module may already be loaded, with the real
     // file system, by whatever imported the server first.

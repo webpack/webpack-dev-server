@@ -1,8 +1,8 @@
+import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, it, mock } from "node:test";
 import { fileURLToPath } from "node:url";
 import { expect } from "expect";
-import fs from "graceful-fs";
 import { fn } from "jest-mock";
 import { format } from "prettier";
 import waitForExpect from "wait-for-expect";

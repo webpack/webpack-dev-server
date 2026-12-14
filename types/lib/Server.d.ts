@@ -27,8 +27,6 @@ export type HttpProxyMiddlewareOptionsFilter =
   import("http-proxy-middleware").Filter;
 export type ServeIndexOptions = import("serve-index").Options;
 export type ServeStaticOptions = import("serve-static").ServeStaticOptions;
-export type IPv4 = import("ipaddr.js").IPv4;
-export type IPv6 = import("ipaddr.js").IPv6;
 export type Socket = import("net").Socket;
 export type HTTPServer = import("http").Server;
 export type IncomingMessage = import("http").IncomingMessage;

@@ -3,11 +3,11 @@
 /* eslint-disable no-console */
 
 import cp from "node:child_process";
+import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import readLine from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import fs from "graceful-fs";
 
 const require = createRequire(import.meta.url);
 
