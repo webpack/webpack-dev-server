@@ -1,8 +1,8 @@
+import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { expect } from "expect";
-import fs from "graceful-fs";
 import { fn, spyOn } from "jest-mock";
 import webpack from "webpack";
 import WebSocket from "ws";

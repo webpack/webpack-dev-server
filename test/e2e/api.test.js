@@ -624,6 +624,16 @@ describe("API", () => {
       }
     });
 
+    it("should reject a defaultPortRetry that is not a non-negative integer", async () => {
+      for (const value of ["", "abc", "-1"]) {
+        process.env.WEBPACK_DEV_SERVER_PORT_RETRY = value;
+
+        await expect(Server.getFreePort()).rejects.toThrow(
+          /WEBPACK_DEV_SERVER_PORT_RETRY/,
+        );
+      }
+    });
+
     it("should retry finding the port for up to defaultPortRetry times (number)", async (t) => {
       const retryCount = 4;
 

@@ -86,7 +86,7 @@ describe("cjs", () => {
 
   before(async () => {
     // Build inside `node_modules` so the transpiled bare `require()`s
-    // (`schema-utils`, `graceful-fs`, ...) resolve against the project deps.
+    // (`schema-utils`, `picomatch`, ...) resolve against the project deps.
     bundleDir = mkdtempSync(path.join(rootDir, "node_modules", ".wds-cjs-"));
 
     await buildCjsBundle(bundleDir);
@@ -122,7 +122,7 @@ describe("cjs", () => {
       .replaceAll(/^\s*\/\/.*$/gm, "");
 
     expect(executableCode).not.toMatch(/import\(\s*["']\.\.?\//); // no relative
-    expect(executableCode).toMatch(/import\(\s*["']p-retry["']\)/); // bare stays
+    expect(executableCode).toMatch(/import\(\s*["']open["']\)/); // bare stays
     expect(executableCode).not.toMatch(/import\.meta/);
   });
 

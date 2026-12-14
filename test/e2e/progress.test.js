@@ -1,8 +1,8 @@
+import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { expect } from "expect";
-import fs from "graceful-fs";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import reloadConfig from "../fixtures/reload-config-2/webpack.config.js";

@@ -1,10 +1,10 @@
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import connect from "connect";
 import { expect } from "expect";
-import fs from "graceful-fs";
 import { spyOn } from "jest-mock";
 import { Volume, createFsFromVolume } from "memfs";
 import webpack from "webpack";

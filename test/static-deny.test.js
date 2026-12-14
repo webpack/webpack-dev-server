@@ -33,8 +33,32 @@ function resolve(filePath) {
   return aliases.get(filePath) ?? filePath;
 }
 
+// Set to a function of the call (`readdir` or `stat`) and its path that
+// returns an error code, to make that call fail with it.
+let failWith;
+
+/**
+ * @param {"readdir" | "stat"} call call
+ * @param {string} filePath its path
+ * @param {(error: Error) => void} callback its callback
+ * @returns {boolean} whether the call failed
+ */
+function injectFailure(call, filePath, callback) {
+  const code = failWith?.(call, filePath);
+
+  if (code) {
+    callback(Object.assign(new Error(code), { code }));
+  }
+
+  return Boolean(code);
+}
+
 const fakeFs = {
   readdir(directory, callback) {
+    if (injectFailure("readdir", directory, callback)) {
+      return;
+    }
+
     const file = files.get(resolve(directory));
 
     if (file && file.entries) {
@@ -44,6 +68,10 @@ const fakeFs = {
     }
   },
   stat(filePath, options, callback) {
+    if (injectFailure("stat", filePath, callback)) {
+      return;
+    }
+
     const target = resolve(filePath);
     const file =
       files.get(target) ??
@@ -63,15 +91,15 @@ const fakeFs = {
 
 describe("static.deny on a file system with aliases", () => {
   let fsMock;
+  let createStaticDeny;
   let staticDeny;
 
   before(async () => {
-    fsMock = mock.module("graceful-fs", { defaultExport: fakeFs });
+    fsMock = mock.module("node:fs", { defaultExport: fakeFs });
 
     // A copy of its own: the module may already be loaded, with the real
     // file system, by whatever imported the server first.
-    const { createStaticDeny } =
-      await import("../lib/staticDeny.js?simulated-fs");
+    ({ createStaticDeny } = await import("../lib/staticDeny.js?simulated-fs"));
 
     staticDeny = createStaticDeny({
       directory: root,
@@ -95,6 +123,93 @@ describe("static.deny on a file system with aliases", () => {
     expect(await staticDeny.isRequestDenied("/INDEX~1.TXT")).toBe(false);
     expect(await staticDeny.isRequestDenied("/index.txt")).toBe(false);
     expect(await staticDeny.isRequestDenied("/missing.txt")).toBe(false);
+  });
+
+  describe("fails, and so refuses, when the file system cannot answer", () => {
+    /**
+     * @param {"readdir" | "stat"} call the call to fail
+     * @param {string} relativePath the path, in the directory, to fail it for
+     * @param {() => Promise<unknown>} check the check that has to fail
+     */
+    async function expectFailure(call, relativePath, check) {
+      const failing = path.join(root, relativePath);
+
+      failWith = (name, filePath) =>
+        name === call && filePath === failing ? "EMFILE" : undefined;
+
+      try {
+        await expect(check()).rejects.toThrow("EMFILE");
+      } finally {
+        failWith = undefined;
+      }
+    }
+
+    it("reading the directory", async () => {
+      await expectFailure("readdir", "", () =>
+        staticDeny.isRequestDenied("/index.txt"),
+      );
+    });
+
+    it("finding the file a name it does not list opens", async () => {
+      // cspell:disable-next-line
+      await expectFailure("stat", "ENV~1", () =>
+        // cspell:disable-next-line
+        staticDeny.isRequestDenied("/ENV~1"),
+      );
+    });
+
+    it("comparing it with the names it does list", async () => {
+      await expectFailure("stat", "main.js", () =>
+        // cspell:disable-next-line
+        staticDeny.isRequestDenied("/ENV~1"),
+      );
+    });
+
+    it("checking the path before adding an extension to it", async () => {
+      const withExtensions = createStaticDeny({
+        directory: root,
+        patterns: [".env"],
+        staticOptions: { extensions: ["txt"] },
+      });
+
+      await expectFailure("stat", "index", () =>
+        withExtensions.checkRequest("/index"),
+      );
+    });
+
+    it("checking the path with an extension added", async () => {
+      const withExtensions = createStaticDeny({
+        directory: root,
+        patterns: [".env"],
+        staticOptions: { extensions: ["txt"] },
+      });
+
+      await expectFailure("stat", "index.txt", () =>
+        withExtensions.checkRequest("/index"),
+      );
+    });
+
+    it("checking an index", async () => {
+      const withIndex = createStaticDeny({
+        directory: root,
+        patterns: [".env"],
+        staticOptions: { index: ["index.txt"] },
+      });
+
+      await expectFailure("stat", "index.txt", () =>
+        withIndex.checkRequest("/"),
+      );
+    });
+  });
+
+  it("treats a path that is not there as not denied", async () => {
+    failWith = () => "ENOENT";
+
+    try {
+      expect(await staticDeny.isRequestDenied("/missing")).toBe(false);
+    } finally {
+      failWith = undefined;
+    }
   });
 
   it("refuses a name it cannot trace back to a listed one", async () => {
