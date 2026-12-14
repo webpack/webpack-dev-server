@@ -8,7 +8,10 @@ export type StatsCompilation = import("webpack").StatsCompilation;
 export type Stats = import("webpack").Stats;
 export type MultiStats = import("webpack").MultiStats;
 export type NetworkInterfaceInfo = import("os").NetworkInterfaceInfo;
-export type WatchOptions = import("chokidar").ChokidarOptions;
+export type WatchOptions = import("watchpack").WatchOptions & {
+  usePolling?: boolean;
+  interval?: number;
+};
 export type FSWatcher = import("events").EventEmitter & {
   options: import("watchpack").WatchOptions;
   close(): void;
