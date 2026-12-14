@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { once } from "node:events";
 import https from "node:https";
-import { before, describe, it } from "node:test";
+import { before, describe, it, mock } from "node:test";
 import { expect } from "expect";
 import generateCertificate from "../lib/generateCertificate.js";
 
@@ -64,6 +64,41 @@ describe("generateCertificate", () => {
 
     expect(other.serialNumber).not.toBe(certificate.serialNumber);
   });
+
+  for (const [label, octets, serialNumber] of [
+    ["a redundant leading zero", [0x00, 0x01], "01"],
+    ["a sign octet it needs", [0x00, 0x80], "80"],
+    ["all zeros", [], "01"],
+  ]) {
+    it(`encodes a serial number with ${label} as DER requires`, async () => {
+      const randomBytes = mock.method(crypto, "randomBytes", (size) => {
+        const bytes = Buffer.alloc(size);
+
+        bytes.set(octets);
+
+        return bytes;
+      });
+
+      try {
+        const pems = await generateCertificate({
+          commonName: "localhost",
+          dnsNames: ["localhost"],
+          ipAddresses: [],
+          days: 1,
+        });
+
+        // OpenSSL refuses an INTEGER with a redundant leading zero octet.
+        expect(() => https.createServer(pems)).not.toThrow();
+        expect(
+          new crypto.X509Certificate(pems.cert).serialNumber.startsWith(
+            serialNumber,
+          ),
+        ).toBe(true);
+      } finally {
+        randomBytes.mock.restore();
+      }
+    });
+  }
 
   it("serves TLS that a client trusting it verifies", async () => {
     const server = https.createServer({ key, cert }, (req, res) => {
