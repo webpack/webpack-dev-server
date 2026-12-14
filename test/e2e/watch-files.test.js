@@ -345,8 +345,9 @@ describe("watchFiles option", () => {
           watchFiles: {
             paths: watchDir,
             options: {
-              ignored: (filePath, stats) =>
-                stats?.isFile() && !filePath.endsWith(".txt"),
+              // files without the extension, the directories stay watched
+              ignored: (filePath) =>
+                path.extname(filePath) !== "" && !filePath.endsWith(".txt"),
             },
           },
           port,
