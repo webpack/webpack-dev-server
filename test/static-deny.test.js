@@ -33,8 +33,16 @@ function resolve(filePath) {
   return aliases.get(filePath) ?? filePath;
 }
 
+// Set to an error code to make every call fail with it.
+let failWith;
+
 const fakeFs = {
   readdir(directory, callback) {
+    if (failWith) {
+      callback(Object.assign(new Error(failWith), { code: failWith }));
+      return;
+    }
+
     const file = files.get(resolve(directory));
 
     if (file && file.entries) {
@@ -44,6 +52,11 @@ const fakeFs = {
     }
   },
   stat(filePath, options, callback) {
+    if (failWith) {
+      callback(Object.assign(new Error(failWith), { code: failWith }));
+      return;
+    }
+
     const target = resolve(filePath);
     const file =
       files.get(target) ??
@@ -95,6 +108,32 @@ describe("static.deny on a file system with aliases", () => {
     expect(await staticDeny.isRequestDenied("/INDEX~1.TXT")).toBe(false);
     expect(await staticDeny.isRequestDenied("/index.txt")).toBe(false);
     expect(await staticDeny.isRequestDenied("/missing.txt")).toBe(false);
+  });
+
+  it("fails, and so refuses, when the file system cannot answer", async () => {
+    failWith = "EMFILE";
+
+    try {
+      // cspell:disable-next-line
+      await expect(staticDeny.isRequestDenied("/ENV~1")).rejects.toThrow(
+        "EMFILE",
+      );
+      await expect(staticDeny.checkRequest("/missing")).rejects.toThrow(
+        "EMFILE",
+      );
+    } finally {
+      failWith = undefined;
+    }
+  });
+
+  it("treats a path that is not there as not denied", async () => {
+    failWith = "ENOENT";
+
+    try {
+      expect(await staticDeny.isRequestDenied("/missing")).toBe(false);
+    } finally {
+      failWith = undefined;
+    }
   });
 
   it("refuses a name it cannot trace back to a listed one", async () => {
