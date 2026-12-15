@@ -55,6 +55,17 @@ describe("static.followSymlinks", () => {
       );
     }
 
+    if (fileLinks) {
+      // A link out, and a link that points nowhere through it: its `..` is
+      // read after `pivot` leads out, not before.
+      fs.mkdirSync(path.join(base, "outside/sub"));
+      fs.symlinkSync(
+        path.join(base, "outside/sub"),
+        path.join(directory, "pivot"),
+      );
+      fs.symlinkSync("pivot/../missing.txt", path.join(directory, "through"));
+    }
+
     // A static directory that is itself a link.
     fs.symlinkSync(directory, path.join(base, "public-link"), "junction");
 
@@ -171,6 +182,14 @@ describe("static.followSymlinks", () => {
     it("answers a link inside that points nowhere as a missing file", async () => {
       await request(origin).get("/dangling-in/a.txt").expect(404);
     });
+
+    it(
+      "refuses a link that points nowhere through a link out",
+      { skip: !fileLinks },
+      async () => {
+        await request(origin).get("/through").expect(403);
+      },
+    );
 
     it("refuses links that point at each other", async () => {
       await request(origin).get("/loop-a/a.txt").expect(403);
