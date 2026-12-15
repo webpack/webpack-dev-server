@@ -57,6 +57,29 @@ describe("static.followSymlinks", () => {
 
     // A static directory that is itself a link.
     fs.symlinkSync(directory, path.join(base, "public-link"), "junction");
+
+    // Links that point nowhere yet, out and in, and two that point at each
+    // other.
+    fs.symlinkSync(
+      path.join(base, "outside-later"),
+      path.join(directory, "dangling-out"),
+      "junction",
+    );
+    fs.symlinkSync(
+      path.join(directory, "inside-later"),
+      path.join(directory, "dangling-in"),
+      "junction",
+    );
+    fs.symlinkSync(
+      path.join(directory, "loop-b"),
+      path.join(directory, "loop-a"),
+      "junction",
+    );
+    fs.symlinkSync(
+      path.join(directory, "loop-a"),
+      path.join(directory, "loop-b"),
+      "junction",
+    );
   });
 
   after(() => {
@@ -129,6 +152,30 @@ describe("static.followSymlinks", () => {
         .expect(200, "public/plain.txt");
     });
 
+    it("refuses a link out that points nowhere yet, and once it does", async () => {
+      await request(origin).get("/dangling-out/secret.txt").expect(403);
+
+      fs.mkdirSync(path.join(base, "outside-later"));
+      fs.writeFileSync(path.join(base, "outside-later/secret.txt"), "SECRET");
+
+      try {
+        await request(origin).get("/dangling-out/secret.txt").expect(403);
+      } finally {
+        fs.rmSync(path.join(base, "outside-later"), {
+          recursive: true,
+          force: true,
+        });
+      }
+    });
+
+    it("answers a link inside that points nowhere as a missing file", async () => {
+      await request(origin).get("/dangling-in/a.txt").expect(404);
+    });
+
+    it("refuses links that point at each other", async () => {
+      await request(origin).get("/loop-a/a.txt").expect(403);
+    });
+
     it("serves a plain file and answers a missing one as before", async () => {
       await request(origin).get("/plain.txt").expect(200, "public/plain.txt");
       await request(origin).get("/missing.txt").expect(404);
@@ -152,6 +199,64 @@ describe("static.followSymlinks", () => {
     it("serves what is inside it, and refuses what leads out", async () => {
       await request(origin).get("/plain.txt").expect(200, "public/plain.txt");
       await request(origin).get("/out/secret.txt").expect(403);
+    });
+  });
+
+  describe("false, for a directory made once the server runs", () => {
+    let server;
+    let later;
+
+    before(async () => {
+      later = path.join(base, "later");
+      server = await serve({ directory: later, followSymlinks: false });
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("refuses what a link in it leads to outside", async () => {
+      // Asked for before the directory is there.
+      await request(origin).get("/out/secret.txt").expect(404);
+
+      fs.mkdirSync(later);
+      fs.symlinkSync(
+        path.join(base, "outside"),
+        path.join(later, "out"),
+        "junction",
+      );
+
+      await request(origin).get("/out/secret.txt").expect(403);
+    });
+  });
+
+  describe("false, for a build output that shares the directory", () => {
+    let server;
+
+    before(async () => {
+      server = new Server(
+        {
+          port,
+          static: { directory, followSymlinks: false },
+          // Served from the disk, as a real output file system is.
+          devMiddleware: { outputFileSystem: fs },
+        },
+        webpack({ ...config, output: { ...config.output, path: directory } }),
+      );
+
+      await server.start();
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("refuses a file the middleware would serve through a link out", async () => {
+      await request(origin).get("/out/secret.txt").expect(403);
+    });
+
+    it("serves the build", async () => {
+      await request(origin).get("/main.js").expect(200);
     });
   });
 
