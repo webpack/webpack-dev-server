@@ -1,5 +1,15 @@
 # Changelog
 
+## 6.4.0
+
+### Minor Changes
+
+- Add `static.followSymlinks`. `false` refuses, with `403`, a request for anything a symbolic link (or a Windows junction) in a static directory leads to outside it; a link to somewhere inside the directory still works. The default stays `true`, and will be `false` in the next major release. (by [@alexander-akait](https://github.com/alexander-akait) in [#5842](https://github.com/webpack/webpack-dev-server/pull/5842))
+
+### Patch Changes
+
+- Resolve relative literal watch ignores against the configured working directory. Continue honoring the legacy Chokidar polling environment variables for dev-server watchers after the move to Watchpack. (by [@alexander-akait](https://github.com/alexander-akait) in [#5845](https://github.com/webpack/webpack-dev-server/pull/5845))
+
 ## 6.3.0
 
 ### Minor Changes
