@@ -260,6 +260,60 @@ describe("static.followSymlinks", () => {
     });
   });
 
+  describe("false, with the names `serve-static` adds", () => {
+    let server;
+
+    before(async () => {
+      fs.writeFileSync(path.join(directory, "page.html"), "page");
+      fs.mkdirSync(path.join(directory, "idx"));
+      fs.writeFileSync(path.join(directory, "idx/index.html"), "index");
+
+      if (fileLinks) {
+        // Links out that point nowhere yet, where `send` looks for a name.
+        fs.symlinkSync(
+          path.join(base, "outside/later.html"),
+          path.join(directory, "later.html"),
+        );
+        fs.symlinkSync(
+          path.join(base, "outside/first.html"),
+          path.join(directory, "idx/first.html"),
+        );
+      }
+
+      server = await serve({
+        followSymlinks: false,
+        staticOptions: {
+          extensions: ["html"],
+          index: ["first.html", "index.html"],
+        },
+      });
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("serves the names it adds inside the directory", async () => {
+      await request(origin).get("/page").expect(200, "page");
+    });
+
+    it(
+      "refuses an extension file that is a link out pointing nowhere yet",
+      { skip: !fileLinks },
+      async () => {
+        await request(origin).get("/later").expect(403);
+      },
+    );
+
+    it(
+      "refuses an index looked for before the one served, when it is a link out",
+      { skip: !fileLinks },
+      async () => {
+        await request(origin).get("/idx/").expect(403);
+      },
+    );
+  });
+
   describe("false, with `deny`", () => {
     let server;
 

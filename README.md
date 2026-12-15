@@ -367,7 +367,9 @@ refuses with `403` a request for anything a link leads to outside the
 directory, including the index or extension file `staticOptions` would add and
 a file that does not exist there, so that the answer does not tell whether it
 does. A link to somewhere inside the directory, or a directory that is itself a
-link, still works.
+link, still works. The check runs before the file is read, so it covers the
+links that are in the directory, not something that can change them while the
+server runs.
 It will be `false` by default in the next major release.
 
 ```js
