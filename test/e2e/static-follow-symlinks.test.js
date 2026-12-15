@@ -64,6 +64,13 @@ describe("static.followSymlinks", () => {
         path.join(directory, "pivot"),
       );
       fs.symlinkSync("pivot/../missing.txt", path.join(directory, "through"));
+      // A link out to a directory that is not there yet, and a link to it
+      // spelled with a trailing separator.
+      fs.symlinkSync(
+        path.join(base, "outside/later-dir"),
+        path.join(directory, "pivot-later"),
+      );
+      fs.symlinkSync("pivot-later/", path.join(directory, "slash"));
     }
 
     // A static directory that is itself a link.
@@ -188,6 +195,14 @@ describe("static.followSymlinks", () => {
       { skip: !fileLinks },
       async () => {
         await request(origin).get("/through").expect(403);
+      },
+    );
+
+    it(
+      "refuses a link with a trailing separator to a link out that points nowhere",
+      { skip: !fileLinks },
+      async () => {
+        await request(origin).get("/slash").expect(403);
       },
     );
 
