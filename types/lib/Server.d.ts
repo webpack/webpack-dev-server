@@ -123,6 +123,10 @@ export type Static = {
    * files never to serve from the directory, matched against each segment of the path: `true` for the default list of secrets, or patterns of your own
    */
   deny?: (boolean | string[]) | undefined;
+  /**
+   * whether a symbolic link (or a Windows junction) in the directory may lead out of it; `false` refuses what it would serve from outside
+   */
+  followSymlinks?: boolean | undefined;
 };
 export type NormalizedStatic = {
   directory: string;
@@ -131,6 +135,7 @@ export type NormalizedStatic = {
   staticOptions: ServeStaticOptions;
   watch: false | WatchOptions;
   deny?: string[] | undefined;
+  followSymlinks?: false | undefined;
 };
 export type ServerType<
   A extends BasicApplication = import("express").Application,
@@ -1331,6 +1336,14 @@ declare class Server<
                 }
             )[];
             description: string;
+            link: string;
+          };
+          followSymlinks: {
+            type: string;
+            description: string;
+            cli: {
+              negatedDescription: string;
+            };
             link: string;
           };
         };

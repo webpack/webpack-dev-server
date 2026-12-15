@@ -11,10 +11,11 @@ export function createNameMatcher(patterns: string[]): NameMatcher;
  * @property {string} directory the static directory
  * @property {string[]} patterns its `deny` patterns
  * @property {{ index?: boolean | string | string[], extensions?: boolean | string[] }=} staticOptions its `staticOptions`, for the names `serve-static` adds to a request
+ * @property {boolean=} followSymlinks whether a symbolic link (or a Windows junction) may lead out of the directory; `true` when left out
  */
 /**
  * @typedef {object} RequestCheck
- * @property {boolean} denied whether the request is for a denied file
+ * @property {boolean} denied whether the request is for a denied file, or for one a link leads to out of the directory when `followSymlinks` is `false`
  * @property {string=} served the path (decoded, from the directory, with a leading `/`) of the index or extension file that was checked in place of the request path: serve exactly that one, as later candidates were not checked
  * @property {string=} index the name of that index, when it is one
  * @property {string=} extension the extension of that file, when it is one
@@ -34,6 +35,7 @@ export function createStaticDeny({
   directory,
   patterns,
   staticOptions,
+  followSymlinks,
 }: StaticDenyOptions): StaticDeny;
 export type StaticDenyOptions = {
   /**
@@ -53,10 +55,14 @@ export type StaticDenyOptions = {
         extensions?: boolean | string[];
       }
     | undefined;
+  /**
+   * whether a symbolic link (or a Windows junction) may lead out of the directory; `true` when left out
+   */
+  followSymlinks?: boolean | undefined;
 };
 export type RequestCheck = {
   /**
-   * whether the request is for a denied file
+   * whether the request is for a denied file, or for one a link leads to out of the directory when `followSymlinks` is `false`
    */
   denied: boolean;
   /**

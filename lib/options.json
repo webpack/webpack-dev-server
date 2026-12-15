@@ -867,6 +867,14 @@
           ],
           "description": "Files never to serve from the static content directory, matched against each segment of the path: 'true' for the default list of secrets ('.env', '.env.*', keys and certificates, '.npmrc', '.yarnrc.yml', '.git'), or patterns of your own, with '*', '?' and '{a,b}'.",
           "link": "https://github.com/webpack/webpack-dev-server#staticdeny"
+        },
+        "followSymlinks": {
+          "type": "boolean",
+          "description": "Whether a symbolic link (or a Windows junction) in the static content directory may lead out of it. 'false' refuses, with '403', a request for anything a link leads to outside the directory; a link to somewhere inside it still works.",
+          "cli": {
+            "negatedDescription": "Refuses a request for anything a symbolic link leads to outside the static content directory."
+          },
+          "link": "https://github.com/webpack/webpack-dev-server#staticfollowsymlinks"
         }
       }
     },

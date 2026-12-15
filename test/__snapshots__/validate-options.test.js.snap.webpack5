@@ -487,6 +487,12 @@ exports[`options > validate > should throw an error on the \"static\" option wit
 ]
 `;
 
+exports[`options > validate > should throw an error on the \"static\" option with '{\"followSymlinks\":\"false\"}' value 1`] = `
+[
+  "options.static.followSymlinks",
+]
+`;
+
 exports[`options > validate > should throw an error on the \"static\" option with '{\"publicPath\":false}' value 1`] = `
 [
   "options.static",

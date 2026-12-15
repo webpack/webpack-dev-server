@@ -32,6 +32,7 @@ fast in-memory access to the webpack assets.
 - [Security](#security)
   - [allowedOrigins](#allowedorigins)
   - [static.deny](#staticdeny)
+  - [static.followSymlinks](#staticfollowsymlinks)
 - [Browser Support](#browser-support)
 - [Support](#support)
 - [Contributing](#contributing)
@@ -177,6 +178,8 @@ Options:
   --no-static-watch                                   Does not watch for files in static content directory.
   --static-deny [value...]                            Files never to serve from the static content directory, matched against each segment of the path: 'true' for the default list of secrets ('.env', '.env.*', keys and certificates, '.npmrc', '.yarnrc.yml', '.git'), or patterns of your own, with '*', '?' and '{a,b}'.
   --no-static-deny                                    Serves every file in the static content directory.
+  --static-follow-symlinks                            Whether a symbolic link (or a Windows junction) in the static content directory may lead out of it. 'false' refuses, with '403', a request for anything a link leads to outside the directory; a link to somewhere inside it still works.
+  --no-static-follow-symlinks                         Refuses a request for anything a symbolic link leads to outside the static content directory.
   --static-reset                                      Clear all items provided in 'static' configuration. Allows to configure options for serving static files from directory (by default 'public' directory).
   --static-public-path-reset                          Clear all items provided in 'static.publicPath' configuration. The static files will be available in the browser under this public path.
   --static-deny-reset                                 Clear all items provided in 'static.deny' configuration. Files never to serve from the static content directory, matched against each segment of the path: 'true' for the default list of secrets ('.env', '.env.*', keys and certificates, '.npmrc', '.yarnrc.yml', '.git'), or patterns of your own, with '*', '?' and '{a,b}'.
@@ -347,6 +350,30 @@ It will be `true` by default in the next major release.
 module.exports = {
   devServer: {
     static: { directory: "public", deny: true },
+  },
+};
+```
+
+### static.followSymlinks
+
+Type: `boolean`
+Default: `true`
+
+Whether a symbolic link (or a Windows junction) in a [`static`](https://webpack.js.org/configuration/dev-server/#devserverstatic)
+directory may lead out of it. Static files are served the way `express.static`
+serves them, which follows links wherever they point, so a link in the
+directory to a folder elsewhere on the disk serves that folder too. `false`
+refuses with `403` a request for anything a link leads to outside the
+directory, including the index or extension file `staticOptions` would add and
+a file that does not exist there, so that the answer does not tell whether it
+does. A link to somewhere inside the directory, or a directory that is itself a
+link, still works.
+It will be `false` by default in the next major release.
+
+```js
+module.exports = {
+  devServer: {
+    static: { directory: "public", followSymlinks: false },
   },
 };
 ```
