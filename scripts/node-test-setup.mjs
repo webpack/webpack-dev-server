@@ -4,8 +4,10 @@ import { format } from "pretty-format";
 import webpack from "webpack";
 import Server from "../lib/Server.js";
 
-process.env.CHOKIDAR_USEPOLLING = "true";
-// polled as often as chokidar polls by default
+// Keep the watch option snapshots independent of legacy polling overrides.
+delete process.env.CHOKIDAR_USEPOLLING;
+delete process.env.CHOKIDAR_INTERVAL;
+// Keep native watcher timing predictable in tests.
 process.env.WATCHPACK_POLLING = "100";
 
 // A test that throws between `start()` and `stop()` never reaches its own
