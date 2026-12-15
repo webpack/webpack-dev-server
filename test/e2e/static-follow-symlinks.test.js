@@ -314,6 +314,28 @@ describe("static.followSymlinks", () => {
     );
   });
 
+  describe("false, with an added name that leaves the directory", () => {
+    let server;
+
+    before(async () => {
+      fs.mkdirSync(path.join(directory, "dir.html"));
+
+      server = await serve({
+        followSymlinks: false,
+        // `send` appends it as written and the file system reads the `..`.
+        staticOptions: { extensions: ["html/../../outside/secret.txt"] },
+      });
+    });
+
+    after(async () => {
+      await server.stop();
+    });
+
+    it("refuses the file `send` would open outside", async () => {
+      await request(origin).get("/dir").expect(403);
+    });
+  });
+
   describe("false, with `deny`", () => {
     let server;
 
