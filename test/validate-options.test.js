@@ -509,6 +509,9 @@ const tests = {
       {
         deny: [".env", "*.{key,pem}"],
       },
+      {
+        followSymlinks: false,
+      },
     ],
     failure: [
       0,
@@ -522,6 +525,9 @@ const tests = {
       },
       {
         deny: ["secrets/.env"],
+      },
+      {
+        followSymlinks: "false",
       },
       {
         serveIndex: "true",

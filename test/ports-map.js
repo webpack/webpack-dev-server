@@ -92,6 +92,7 @@ const listOfTests = {
   "allowed-origins-proxy": 3,
   "cli-allowed-origins": 1,
   "static-deny": 2,
+  "static-follow-symlinks": 1,
   "write-to-disk-clean": 2,
   "error-responses": 2,
 };

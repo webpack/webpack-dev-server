@@ -131,6 +131,8 @@ Options
   --no-static-watch                                   Does not watch for files in static content directory.
   --static-deny [value...]                            Files never to serve from the static content directory, matched against each segment of the path: 'true' for the default list of secrets ('.env', '.env.*', keys and certificates, '.npmrc', '.yarnrc.yml', '.git'), or patterns of your own, with '*', '?' and '{a,b}'.
   --no-static-deny                                    Serves every file in the static content directory.
+  --static-follow-symlinks                            Whether a symbolic link (or a Windows junction) in the static content directory may lead out of it. 'false' refuses, with '403', a request for anything a link leads to outside the directory; a link to somewhere inside it still works.
+  --no-static-follow-symlinks                         Refuses a request for anything a symbolic link leads to outside the static content directory.
   --static-reset                                      Clear all items provided in 'static' configuration. Allows to configure options for serving static files from directory (by default 'public' directory).
   --static-public-path-reset                          Clear all items provided in 'static.publicPath' configuration. The static files will be available in the browser under this public path.
   --static-deny-reset                                 Clear all items provided in 'static.deny' configuration. Files never to serve from the static content directory, matched against each segment of the path: 'true' for the default list of secrets ('.env', '.env.*', keys and certificates, '.npmrc', '.yarnrc.yml', '.git'), or patterns of your own, with '*', '?' and '{a,b}'.
