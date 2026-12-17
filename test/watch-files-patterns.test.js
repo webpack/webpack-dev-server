@@ -7,7 +7,7 @@ import Server from "../lib/Server.js";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
-describe("watchFiles exclusion patterns", () => {
+describe("watchFiles patterns", () => {
   let temporary;
   let cwd;
 
@@ -18,6 +18,7 @@ describe("watchFiles exclusion patterns", () => {
     cwd = path.join(temporary, "project[1]");
     fs.mkdirSync(path.join(cwd, "public", "[ab]"), { recursive: true });
     fs.writeFileSync(path.join(cwd, "public", "[ab].txt"), "");
+    fs.writeFileSync(path.join(cwd, "public", "a.txt"), "");
   });
 
   after(() => {
@@ -25,6 +26,36 @@ describe("watchFiles exclusion patterns", () => {
   });
 
   const getCwd = () => cwd;
+
+  for (const absolute of [false, true]) {
+    it(`keeps a positive ${absolute ? "absolute" : "relative"} glob when its spelling is also a file`, async (t) => {
+      const cwd = getCwd();
+      const published = [];
+      const server = new Server({ liveReload: true });
+      server.getHotMiddleware = () => ({
+        publish: (message) => published.push(message.file),
+      });
+      server.publishLegacy = () => {};
+      t.after(() => {
+        for (const watcher of server.staticWatchers) watcher.close();
+      });
+
+      const pattern = "public/[ab].txt";
+      await server.watchFiles(absolute ? path.join(cwd, pattern) : pattern, {
+        cwd,
+      });
+      const [watcher] = server.staticWatchers;
+      const matching = path.join(cwd, "public", "a.txt");
+      const literal = path.join(cwd, pattern);
+      const unrelated = path.join(cwd, "public", "c.txt");
+
+      for (const file of [matching, literal, unrelated]) {
+        watcher.emit("change", file, 0, "test", "change");
+      }
+
+      expect(published).toEqual([matching, literal]);
+    });
+  }
 
   for (const absolute of [false, true]) {
     for (const ignored of [false, true]) {
