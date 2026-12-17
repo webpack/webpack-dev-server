@@ -1,4 +1,3 @@
-/** @typedef {(filePath: string) => boolean} PathMatcher */
 /**
  * Resolve watcher roots and compile path filters once, before watching starts.
  * @param {string | string[]} watchPath watched paths
