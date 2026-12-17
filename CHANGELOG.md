@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.4.1
+
+### Patch Changes
+
+- Fix `watchFiles` and `static.watch` not reloading the page when a folder on the path has characters such as `()` or `[]` in its name, as in `New folder (2)`. (by [@alexander-akait](https://github.com/alexander-akait) in [#5848](https://github.com/webpack/webpack-dev-server/pull/5848))
+  
+  Keep ignored and negated glob exclusions effective when paths with glob characters already exist.
+
+- Fix a negated `watchFiles` path that is not a glob, such as `!public/skipped.txt`, not excluding anything. (by [@alexander-akait](https://github.com/alexander-akait) in [#5848](https://github.com/webpack/webpack-dev-server/pull/5848))
+
+- Keep positive watch globs matching when a literal file with the same spelling already exists. (by [@alexander-akait](https://github.com/alexander-akait) in [#5849](https://github.com/webpack/webpack-dev-server/pull/5849))
+
 ## 6.4.0
 
 ### Minor Changes
