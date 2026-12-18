@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { expect } from "expect";
@@ -48,6 +50,49 @@ describe("watchFiles glob dialect", () => {
         expect(excluded.isWatched(path.join(cwd, file))).toBe(false);
       }
       expect(watched.roots).toEqual([path.join(cwd, "public")]);
+    });
+  }
+
+  it("stops at the filesystem root for a `..` file name", async () => {
+    const { root } = path.parse(cwd);
+    const { roots } = await createWatchPaths(
+      path.join(root, "..[a]", "file.txt"),
+      { cwd },
+      webpack.util.glob,
+    );
+
+    expect(roots).toEqual([root]);
+  });
+
+  it("keeps a sibling `..` file name inside cwd", async () => {
+    const { roots } = await createWatchPaths(
+      "..[a].txt",
+      { cwd },
+      webpack.util.glob,
+    );
+
+    expect(roots).toEqual([cwd]);
+  });
+
+  for (const [name, glob] of [
+    ["webpack.util.glob", webpack.util.glob],
+    ["picomatch", undefined],
+  ]) {
+    it(`watches an existing \`[a]\` folder only as spelled with ${name}`, async (t) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wds-glob-"));
+      t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+      fs.mkdirSync(path.join(dir, "[a]"));
+      fs.mkdirSync(path.join(dir, "a"));
+
+      const { roots, isWatched } = await createWatchPaths(
+        "[a]",
+        { cwd: dir },
+        glob,
+      );
+
+      expect(roots).toEqual([path.join(dir, "[a]")]);
+      expect(isWatched(path.join(dir, "[a]", "x.txt"))).toBe(true);
+      expect(isWatched(path.join(dir, "a", "x.txt"))).toBe(false);
     });
   }
 
