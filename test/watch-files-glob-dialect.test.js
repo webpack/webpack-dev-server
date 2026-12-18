@@ -132,6 +132,27 @@ describe("watchFiles glob dialect", () => {
     });
   }
 
+  for (const [name, glob] of [
+    ["webpack.util.glob", webpack.util.glob],
+    ["picomatch", undefined],
+  ]) {
+    it(`reads cwd literally in an absolute single-item class with ${name}`, async (t) => {
+      const parent = fs.mkdtempSync(path.join(os.tmpdir(), "wds-glob-"));
+      t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
+      const dir = path.join(parent, "w[x]");
+      fs.mkdirSync(path.join(dir, "public"), { recursive: true });
+
+      const { isWatched } = await createWatchPaths(
+        ["public", `!${path.join(dir, "public", "[a].txt")}`],
+        { cwd: dir },
+        glob,
+      );
+
+      expect(isWatched(path.join(dir, "public", "a.txt"))).toBe(false);
+      expect(isWatched(path.join(dir, "public", "b.txt"))).toBe(true);
+    });
+  }
+
   it("takes webpack.util.glob from the server's compiler", async (t) => {
     const compiler = webpack({ mode: "development", entry: {} });
     const server = new Server({ liveReload: false }, compiler);
