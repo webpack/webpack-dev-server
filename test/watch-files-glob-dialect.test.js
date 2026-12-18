@@ -117,6 +117,21 @@ describe("watchFiles glob dialect", () => {
     });
   }
 
+  for (const [name, glob] of [
+    ["webpack.util.glob", webpack.util.glob],
+    ["picomatch", undefined],
+  ]) {
+    it(`matches a missing \`[a]\` folder's named path, not its contents, with ${name}`, async (t) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wds-glob-"));
+      t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+      const { isWatched } = await createWatchPaths("[a]", { cwd: dir }, glob);
+
+      expect(isWatched(path.join(dir, "a"))).toBe(true);
+      expect(isWatched(path.join(dir, "a", "x.txt"))).toBe(false);
+    });
+  }
+
   it("takes webpack.util.glob from the server's compiler", async (t) => {
     const compiler = webpack({ mode: "development", entry: {} });
     const server = new Server({ liveReload: false }, compiler);
