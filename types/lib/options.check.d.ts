@@ -1,7 +1,7 @@
 export function validate(
-  l: any,
+  r: any,
   {
-    instancePath: v,
+    instancePath: f,
     parentData,
     parentDataProperty,
     rootData,
@@ -10,11 +10,11 @@ export function validate(
     rootData?: any;
   },
 ): any;
-export default L;
-declare function L(
-  l: any,
+export default C;
+declare function C(
+  r: any,
   {
-    instancePath: v,
+    instancePath: f,
     parentData,
     parentDataProperty,
     rootData,
