@@ -2,11 +2,13 @@
  * Resolve watcher roots and compile path filters once, before watching starts.
  * @param {string | string[]} watchPath watched paths
  * @param {import("./Server.js").WatchOptions} options watch options
+ * @param {GlobDialect=} webpackGlob `webpack.util.glob` of the compiler's webpack, picomatch when omitted
  * @returns {Promise<{ roots: string[], isWatched: PathMatcher, ignored: (string | RegExp | PathMatcher)[] }>} compiled paths
  */
 export default function createWatchPaths(
   watchPath: string | string[],
   options: import("./Server.js").WatchOptions,
+  webpackGlob?: GlobDialect | undefined,
 ): Promise<{
   roots: string[];
   isWatched: PathMatcher;
