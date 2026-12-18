@@ -17,7 +17,7 @@ export default function createWatchPaths(
 export type PathMatcher = (filePath: string) => boolean;
 export type GlobDialect = {
   /**
-   * split a pattern into its literal base and glob, which is empty for a literal path
+   * split a pattern into its literal base and glob; for a literal path the glob is empty and the base is the path it names
    */
   scan: (pattern: string) => {
     base: string;

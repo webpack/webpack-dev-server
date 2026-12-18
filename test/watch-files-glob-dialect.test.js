@@ -31,6 +31,26 @@ describe("watchFiles glob dialect", () => {
     expect(await negatedClass(undefined)).toEqual({ a: true, b: false });
   });
 
+  for (const [name, glob] of [
+    ["webpack.util.glob", webpack.util.glob],
+    ["picomatch", undefined],
+  ]) {
+    it(`watches what a single-item class names and its spelling with ${name}`, async () => {
+      const watched = await createWatchPaths("public/[a].txt", { cwd }, glob);
+      const excluded = await createWatchPaths(
+        ["public", "!public/[a].txt"],
+        { cwd },
+        glob,
+      );
+
+      for (const file of ["public/a.txt", "public/[a].txt"]) {
+        expect(watched.isWatched(path.join(cwd, file))).toBe(true);
+        expect(excluded.isWatched(path.join(cwd, file))).toBe(false);
+      }
+      expect(watched.roots).toEqual([path.join(cwd, "public")]);
+    });
+  }
+
   it("takes webpack.util.glob from the server's compiler", async (t) => {
     const compiler = webpack({ mode: "development", entry: {} });
     const server = new Server({ liveReload: false }, compiler);
