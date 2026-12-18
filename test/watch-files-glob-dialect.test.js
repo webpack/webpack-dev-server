@@ -96,6 +96,27 @@ describe("watchFiles glob dialect", () => {
     });
   }
 
+  for (const [name, glob] of [
+    ["webpack.util.glob", webpack.util.glob],
+    ["picomatch", undefined],
+  ]) {
+    it(`still watches \`a.txt\` when a \`[a].txt\` file exists with ${name}`, async (t) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wds-glob-"));
+      t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+      fs.writeFileSync(path.join(dir, "[a].txt"), "");
+      fs.writeFileSync(path.join(dir, "a.txt"), "");
+
+      const { roots, isWatched } = await createWatchPaths(
+        "[a].txt",
+        { cwd: dir },
+        glob,
+      );
+
+      expect(roots).toEqual([dir]);
+      expect(isWatched(path.join(dir, "a.txt"))).toBe(true);
+    });
+  }
+
   it("takes webpack.util.glob from the server's compiler", async (t) => {
     const compiler = webpack({ mode: "development", entry: {} });
     const server = new Server({ liveReload: false }, compiler);
