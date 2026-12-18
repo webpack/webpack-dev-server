@@ -13,3 +13,20 @@ export default function createWatchPaths(
   ignored: (string | RegExp | PathMatcher)[];
 }>;
 export type PathMatcher = (filePath: string) => boolean;
+export type GlobDialect = {
+  /**
+   * split a pattern into its literal base and glob, which is empty for a literal path
+   */
+  scan: (pattern: string) => {
+    base: string;
+    glob: string;
+  };
+  /**
+   * escape a literal path for use in a glob
+   */
+  escape: (value: string) => string;
+  /**
+   * compile globs into one matcher
+   */
+  compile: (patterns: string[]) => PathMatcher;
+};

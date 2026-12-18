@@ -33,7 +33,8 @@ const watched = async (pattern, file) => {
 const result = {
   literal: await watched("public", "public/a.txt"),
   globCharacters: await watched("app[1]", "app[1]/a.txt"),
-  glob: await watched("public/*.txt", "public/a.txt").catch((error) => error.message),
+  glob: await watched("public/*.txt", "public/a.txt"),
+  globMiss: await watched("public/*.js", "public/a.txt"),
 };
 
 process.stdout.write(JSON.stringify(result));
@@ -54,7 +55,7 @@ describe("watchFiles without webpack", () => {
     fs.rmSync(cwd, { recursive: true, force: true });
   });
 
-  it("watches literal paths and refuses a glob", async () => {
+  it("watches literal paths and matches globs with picomatch", async () => {
     const url = pathToFileURL(
       path.join(dirname, "..", "lib", "watchPaths.js"),
     ).href;
@@ -69,6 +70,7 @@ describe("watchFiles without webpack", () => {
 
     expect(result.literal).toBe(true);
     expect(result.globCharacters).toBe(true);
-    expect(result.glob).toContain("webpack.util.glob");
+    expect(result.glob).toBe(true);
+    expect(result.globMiss).toBe(false);
   });
 });
