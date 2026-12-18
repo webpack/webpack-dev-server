@@ -153,6 +153,50 @@ describe("watchFiles glob dialect", () => {
     });
   }
 
+  for (const [name, glob] of [
+    ["webpack.util.glob", webpack.util.glob],
+    ["picomatch", undefined],
+  ]) {
+    it(`decodes a single-item class under an existing bracketed folder with ${name}`, async (t) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wds-glob-"));
+      t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+      fs.mkdirSync(path.join(dir, "public[1]"));
+      const file = path.join(dir, "public[1]", "a.txt");
+
+      const watched = await createWatchPaths(
+        "public[1]/[a].txt",
+        { cwd: dir },
+        glob,
+      );
+      const excluded = await createWatchPaths(
+        ["public[1]", "!public[1]/[a].txt"],
+        { cwd: dir },
+        glob,
+      );
+
+      expect(watched.roots).toEqual([path.join(dir, "public[1]")]);
+      expect(watched.isWatched(file)).toBe(true);
+      expect(excluded.isWatched(file)).toBe(false);
+    });
+
+    it(`keeps a missing folder under an existing bracketed folder literal with ${name}`, async (t) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wds-glob-"));
+      t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+      fs.mkdirSync(path.join(dir, "[a]"));
+      fs.mkdirSync(path.join(dir, "a"));
+      fs.writeFileSync(path.join(dir, "a", "out"), "");
+
+      const { roots, isWatched } = await createWatchPaths(
+        "[a]/out",
+        { cwd: dir },
+        glob,
+      );
+
+      expect(roots).toEqual([path.join(dir, "[a]", "out")]);
+      expect(isWatched(path.join(dir, "a", "out"))).toBe(false);
+    });
+  }
+
   it("takes webpack.util.glob from the server's compiler", async (t) => {
     const compiler = webpack({ mode: "development", entry: {} });
     const server = new Server({ liveReload: false }, compiler);
