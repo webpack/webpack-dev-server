@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { expect } from "expect";
-import requireFromString from "require-from-string";
+import requireFromString from "exports-from-string";
 import webpack from "webpack";
 import Server from "../../lib/Server.js";
 import simpleConfig from "../fixtures/module-federation-config/webpack.config.js";
