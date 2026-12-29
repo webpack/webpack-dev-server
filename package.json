@@ -82,7 +82,7 @@
     "schema-utils": "^4.8.6",
     "serve-index": "^1.9.2",
     "watchpack": "^2.8.0",
-    "webpack-dev-middleware": "^8.8.0",
+    "webpack-dev-middleware": "^8.10.0",
     "ws": "^8.23.1"
   },
   "devDependencies": {
@@ -138,7 +138,7 @@
     "tcp-port-used": "^1.0.3",
     "typescript": "^6.0.3",
     "wait-for-expect": "^4.0.0",
-    "webpack": "^5.114.0",
+    "webpack": "^5.114.5",
     "webpack-cli": "^7.3.1",
     "webpack-merge": "^6.0.1"
   },

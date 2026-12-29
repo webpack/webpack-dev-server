@@ -1,7 +1,7 @@
 export function validate(
   r: any,
   {
-    instancePath: f,
+    instancePath: p,
     parentData,
     parentDataProperty,
     rootData,
@@ -14,7 +14,7 @@ export default C;
 declare function C(
   r: any,
   {
-    instancePath: f,
+    instancePath: p,
     parentData,
     parentDataProperty,
     rootData,
