@@ -74,6 +74,57 @@ describe("Host header validation", () => {
     }
   });
 
+  describe("with capital letters in the configured hostname", () => {
+    const cases = [
+      ["host", { allowedHosts: "auto", host: "My-Machine" }, "my-machine"],
+      ["allowedHosts", { allowedHosts: ["Dev.Example"] }, "dev.example"],
+      [
+        "a wildcard in allowedHosts",
+        { allowedHosts: [".Dev.Example"] },
+        "app.dev.example",
+      ],
+      [
+        "client.webSocketURL.hostname",
+        {
+          allowedHosts: "auto",
+          client: { webSocketURL: { hostname: "Dev.Example" } },
+        },
+        "dev.example",
+      ],
+    ];
+
+    for (const [name, options, hostname] of cases) {
+      it(`should accept it from ${name}`, () => {
+        const server = new Server(options);
+
+        for (const host of [hostname, hostname.toUpperCase()]) {
+          expect(server.isValidHost({ host: `${host}:8080` }, "host")).toBe(
+            true,
+          );
+        }
+      });
+
+      it(`should still reject other hosts with ${name}`, () => {
+        const server = new Server(options);
+
+        for (const host of ["evil.example", `${hostname}.evil.example`]) {
+          expect(server.isValidHost({ host }, "host")).toBe(false);
+        }
+      });
+    }
+
+    it("should accept an Origin allowedHosts lists", () => {
+      const server = new Server({ allowedHosts: ["Dev.Example"] });
+
+      expect(
+        server.isValidHost({ origin: "http://dev.example:8080" }, "origin"),
+      ).toBe(true);
+      expect(
+        server.isValidHost({ origin: "http://evil.example" }, "origin"),
+      ).toBe(false);
+    });
+  });
+
   it("should not treat a Host with an Origin protocol as same-origin", () => {
     const server = new Server({ allowedHosts: "auto" });
 
