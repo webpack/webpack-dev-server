@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.5.0
+
+### Minor Changes
+
+- Match `watchFiles` and `static.watch` globs with `webpack.util.glob` when the compiler's webpack provides it (5.114.0 or later), so patterns follow webpack's glob dialect and `[!a]` is a negated class. Without it, globs fall back to `picomatch`. (by [@alexander-akait](https://github.com/alexander-akait) in [#5852](https://github.com/webpack/webpack-dev-server/pull/5852))
+
+- Update `webpack-dev-middleware` to 8.10.0. The page now reloads when a file copied to the output is new or its source changed, and with webpack 5.114.5 or later the hot client is placed through webpack's `RuntimeEntryPlugin`. (by [@alexander-akait](https://github.com/alexander-akait) in [#5863](https://github.com/webpack/webpack-dev-server/pull/5863))
+
 ## 6.4.1
 
 ### Patch Changes
